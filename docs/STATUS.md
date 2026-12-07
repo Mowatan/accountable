@@ -1,3 +1,4 @@
 The project has not yet started.
 
 - Intent clarified (2026-12-07): `docs/intent.md` now covers what deleting does to linked records, which links are required, form checks, the probability for each stage, close dates when a deal is won or lost, Won and Lost columns on the board, how much sample data there is and how its dates are set, and what success looks like.
+- Spec written (2026-12-07): `docs/spec.md` has the requirements (R1 to R12), the design (brand look, screens, architecture, data model, API, business rules, tests) and 12 concerns to review at the top. No code yet.

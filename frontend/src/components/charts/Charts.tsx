@@ -5,7 +5,9 @@ import { COLORS, STAGE_HEX } from "../../lib/colors";
 import { money, moneyShort, monthLabel, monthLong, percent } from "../../lib/format";
 import { STAGE } from "../../lib/stages";
 
+// Figures on axes are in the mono font; month names are words, so they're in the sans.
 const AXIS = { fontSize: 11, fontFamily: "JetBrains Mono", fill: COLORS.inkMuted };
+const MONTH_AXIS = { fontSize: 11, fontFamily: "Instrument Sans", fill: COLORS.inkMuted };
 
 function ChartTip({ title, lines }: { title: string; lines: string[] }) {
   return (
@@ -42,7 +44,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke={COLORS.line} />
-          <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} />
+          <XAxis dataKey="label" tick={MONTH_AXIS} axisLine={false} tickLine={false} />
           <YAxis tick={AXIS} axisLine={false} tickLine={false} tickFormatter={(v: number) => moneyShort(v)} width={64} />
           <ChartTooltip
             cursor={{ stroke: COLORS.inkFaint, strokeDasharray: "3 3" }}
@@ -79,7 +81,16 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               inProgress && props.index === last ? (
                 <g key="so-far">
                   <circle cx={props.cx} cy={props.cy} r={5} fill="#fff" stroke={COLORS.primaryText} strokeWidth={2} />
-                  <text x={(props.cx ?? 0) - 8} y={(props.cy ?? 0) - 12} textAnchor="end" fontSize={11} fill={COLORS.inkMuted}>
+                  {/* Below and to the left, clear of the dashed line coming in from above, unless that
+                      would run into the month labels at the bottom. */}
+                  <text
+                    x={(props.cx ?? 0) - 8}
+                    y={(props.cy ?? 0) > 260 ? (props.cy ?? 0) - 12 : (props.cy ?? 0) + 20}
+                    textAnchor="end"
+                    fontSize={11}
+                    fontFamily="Instrument Sans"
+                    fill={COLORS.inkMuted}
+                  >
                     {monthLabel(months[last].month)} so far
                   </text>
                 </g>
@@ -105,8 +116,9 @@ export function WonLostChart({ months }: { months: Dashboard["months"] }) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: -24 }} barGap={2}>
             <CartesianGrid vertical={false} stroke={COLORS.line} />
-            <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} />
-            <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
+            <XAxis dataKey="label" tick={MONTH_AXIS} axisLine={false} tickLine={false} />
+            {/* Top out at the busiest month (at least 2), so a quiet year still fills the panel. */}
+            <YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(2, max)]} tick={AXIS} axisLine={false} tickLine={false} />
             <ChartTooltip
               cursor={{ fill: "rgba(7,59,76,0.04)" }}
               content={({ active, payload }) => {
@@ -122,10 +134,10 @@ export function WonLostChart({ months }: { months: Dashboard["months"] }) {
       </div>
       <div className="mt-2 flex gap-3.5 text-xs text-ink-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-primary" /> Won
+          <span className="size-2.5 rounded-[2px] bg-primary" /> Won
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm" style={{ background: COLORS.lost }} /> Lost
+          <span className="size-2.5 rounded-[2px]" style={{ background: COLORS.lost }} /> Lost
         </span>
         <span className="ml-auto">Last 6 months</span>
       </div>

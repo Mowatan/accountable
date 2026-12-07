@@ -3,7 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { CalendarDays } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Deal } from "../../api/types";
-import { dayMonth, money } from "../../lib/format";
+import { money, shortDate } from "../../lib/format";
 import { STAGE } from "../../lib/stages";
 import { LateBadge } from "../badges/Badges";
 
@@ -57,7 +57,7 @@ export function CardBody({ deal, lifted = false }: { deal: Deal; lifted?: boolea
         <span className="num text-[13px] font-semibold">{money(deal.value_cents)}</span>
         <span className="inline-flex items-center gap-1 text-ink-muted">
           <CalendarDays className="size-[13px]" aria-hidden />
-          <span className="num">{deal.close_date ? dayMonth(deal.close_date) : "No date"}</span>
+          <span className="num">{deal.close_date ? shortDate(deal.close_date) : "No date"}</span>
         </span>
       </div>
       {deal.late && deal.close_date && (

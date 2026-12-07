@@ -55,7 +55,8 @@ export function Column({
         </div>
       </header>
       <SortableContext id={stage} items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-        <ol ref={setNodeRef} className="flex-1" aria-label={`${info.label} deals`}>
+        {/* "New deal" follows the last card, as in the mockup; the list keeps some height to drop into when empty. */}
+        <ol ref={setNodeRef} className="min-h-12" aria-label={`${info.label} deals`}>
           {cards.map((deal) => (
             <SortableDealCard key={deal.id} deal={deal} />
           ))}

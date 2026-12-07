@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { date, dayMonth, money, moneyShort, monthLabel, monthLong, percent, relativeTime, toCents, toDollarsInput } from "./format";
+import { date, dayMonth, money, moneyShort, monthLabel, monthLong, percent, relativeTime, shortDate, toCents, toDollarsInput } from "./format";
 
 describe("money", () => {
   test("whole dollars with the currency", () => {
@@ -36,6 +36,13 @@ describe("dates", () => {
     expect(date("2026-12-12")).toBe("12 Dec 2026");
     expect(dayMonth("2026-12-04")).toBe("4 Dec");
     expect(date(null)).toBe("No date");
+  });
+
+  test("short dates add the year only when it isn't this year", () => {
+    const now = new Date(2026, 11, 7);
+    expect(shortDate("2026-12-04", now)).toBe("4 Dec");
+    expect(shortDate("2027-01-30", now)).toBe("30 Jan 2027");
+    expect(shortDate("2025-11-30", now)).toBe("30 Nov 2025");
   });
 
   test("dates are calendar dates, not shifted by time zone", () => {

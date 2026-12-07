@@ -166,14 +166,20 @@ def seed(engine: Engine) -> None:
             contact_names[cid] = name
 
         # Deals: 12 won (one in each of the last 12 months), 6 lost, 12 open (3 per stage, 3 of them late).
-        deal_specs: list[tuple[str, date]] = []
+        # Won deals grow steadily over the year, so revenue reads as a gentle trend rather than noise,
+        # and the month in progress is smaller, as a month that has only just started would be.
+        deal_specs: list[tuple[str, date, int]] = []
         for months_back in range(11, -1, -1):
             month = rules.month_start(today, months_back)
             last_day = today.day if months_back == 0 else _days_in_month(month)
-            deal_specs.append(("won", month.replace(day=rng.randint(1, last_day))))
+            if months_back == 0:
+                dollars = rng.randrange(18_000, 30_000, 500)
+            else:
+                dollars = 38_000 + (11 - months_back) * 2_500 + rng.randrange(-6_000, 6_000, 500)
+            deal_specs.append(("won", month.replace(day=rng.randint(1, last_day)), dollars))
         for months_back in (10, 8, 6, 4, 2, 1):
             month = rules.month_start(today, months_back)
-            deal_specs.append(("lost", month.replace(day=rng.randint(1, _days_in_month(month)))))
+            deal_specs.append(("lost", month.replace(day=rng.randint(1, _days_in_month(month))), rng.randrange(8_000, 96_000, 500)))
         late_offsets = {"qualified": 5, "proposal": 9, "negotiation": 3}
         for stage in rules.OPEN_STAGES:
             for k in range(3):
@@ -181,20 +187,20 @@ def seed(engine: Engine) -> None:
                     close = today - timedelta(days=late_offsets[stage])
                 else:
                     close = today + timedelta(days=rng.randint(6, 88))
-                deal_specs.append((stage, close))
+                deal_specs.append((stage, close, rng.randrange(8_000, 96_000, 500)))
 
         names = DEAL_NAMES[:]
         rng.shuffle(names)
         positions = dict.fromkeys(rules.STAGE_ORDER, 0)
         seed_deals: list[SeedDeal] = []
         history: list[dict] = []
-        for n, (stage, close) in enumerate(deal_specs):
+        for n, (stage, close, dollars) in enumerate(deal_specs):
             org_index = n % len(org_ids)
             org_id = org_ids[org_index]
             org_contacts = contacts_by_org[org_id]
             contact_id = org_contacts[0] if stage == "won" else rng.choice(org_contacts)
             name = names[n]
-            value_cents = rng.randrange(8_000, 96_000, 500) * 100
+            value_cents = dollars * 100
             deal_id = conn.execute(
                 insert(db.deals).values(
                     name=name,

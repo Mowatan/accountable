@@ -43,6 +43,12 @@ export function dayMonth(iso: string): string {
   return format(parseISO(iso), "d MMM");
 }
 
+/** "4 Dec" this year, "30 Jan 2027" in any other, so cards stay short but never ambiguous. */
+export function shortDate(iso: string, now: Date = new Date()): string {
+  const d = parseISO(iso);
+  return format(d, isSameYear(d, now) ? "d MMM" : "d MMM yyyy");
+}
+
 export function monthLabel(yearMonth: string): string {
   return format(parseISO(`${yearMonth}-01`), "MMM");
 }

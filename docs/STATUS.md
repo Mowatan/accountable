@@ -43,6 +43,16 @@ Your data lives in `data/accountable.db`.
   - Phases 1 and 2: the backend's rules, sample data and JSON API.
   - Phases 3 to 7: the app shell, organizations, contacts, deals, pipeline board and dashboard.
   - Phase 8: contrast checks, the end-to-end tests, and a walkthrough in a browser.
+- Compared with mockup C (2026-12-08), with Playwright screenshots of the dashboard and pipeline side by side, and fixed what differed:
+  - The revenue line is a gentle trend, with the month in progress lower and dashed.
+  - Chart month labels are in Instrument Sans.
+  - The Won and lost bars fill their panel, with square legend markers.
+  - "Dec so far" sits below its point.
+  - "New deal" follows the last card in each column.
+  - Card dates show the year when it isn't this year.
+  
+  Kept as the spec says, not as the mockup shows: the search box is hidden on the dashboard (Concern 15) and the Pipeline title is in Instrument Sans (Concern 13).
+- `npm test` hardened (2026-12-08): it now runs all three suites even when one fails, prints a PASS or FAIL summary and exits non-zero on any failure (`scripts/test.mjs`). It also stops test servers that an interrupted run left behind. `AGENTS.md` says to run it before calling work done.
 
 ## Tests
 

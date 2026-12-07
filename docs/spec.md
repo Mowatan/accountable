@@ -2,6 +2,8 @@
 
 This spec turns `docs/intent.md` into requirements and a design. Where the two disagree, `intent.md` wins and this spec gets fixed. The stack comes from `docs/TECH_STACK.md` and the look comes from the brand skill (`.claude/skills/brand`).
 
+The chosen visual direction is **mockup C, "Studio"**: `docs/mockups/c-studio.html`, with screenshots `c-studio-dashboard.png` and `c-studio-pipeline.png`. Where this spec and the mockup differ, this spec wins. Mockups A and B are kept for reference only.
+
 ## Concerns
 
 These need a decision or attention before or during the build. Each one carries a proposed answer, which the rest of this spec follows unless you say otherwise.
@@ -18,6 +20,10 @@ These need a decision or attention before or during the build. Each one carries 
 10. **The deal's main contact.** Nothing says the contact must belong to the deal's organization. *Proposal:* the contact picker lists the chosen organization's contacts first, then everyone else, and doesn't block a mismatch.
 11. **Dates and time zones.** *Proposal:* everything uses the computer's local time. Close dates and follow-up dates are calendar dates with no time. A deal is late when it is still open and its close date is before today. A follow-up is overdue when it's not done and its date is before today, and upcoming when its date is today or in the next 7 days.
 12. **The end-to-end tests need Google Chrome installed.** That's what `TECH_STACK.md` asks for. It only matters to whoever runs `npm test`, not to the salesperson.
+13. **Mockup C's serif page titles go against the brand.** The brand keeps Instrument Serif for accents, such as a tagline or a quote, and uses Instrument Sans for headings. C sets the Pipeline title in large serif. *Proposal:* the dashboard greeting stays in large serif, since it's an accent line and not a heading. Every page title, including Pipeline, uses Instrument Sans semibold. The mockup is right in every other respect.
+14. **The Won and Lost columns keep growing.** The board shows every won and lost deal ever, so after a year those columns get long. *Proposal:* show them all for the MVP, sorted by where they were dropped, because the sample data is small. Revisit with a "last 90 days" filter once real use shows it's needed.
+15. **One search box, in the top bar.** C puts a single search box in the top bar, while the intent asks for a search box on every table. *Proposal:* the top-bar search filters whatever list is on screen (Organizations, Contacts, Deals or the Pipeline board), with a placeholder that says what it searches ("Search contacts"). It's hidden on the dashboard and on record pages. There's no search across everything.
+16. **The current month in the revenue chart.** A month that has only just started looks like a crash in revenue. *Proposal:* the chart draws the current month as a dashed segment labelled "Dec so far", as in the mockup.
 
 ## Requirements
 
@@ -34,15 +40,15 @@ Numbered so plans, tests and reviews can refer to them. "Must" is required for t
 
 ### R2. Layout and navigation
 
-- **R2.1** A left sidebar holds the product name and five links: Dashboard, Organizations, Contacts, Deals and Pipeline. The current page is highlighted.
-- **R2.2** Each page has a title and its main action (for example, "Add deal") at the top right.
+- **R2.1** A floating top bar holds the product name with its serif tagline, then five links: Dashboard, Organizations, Contacts, Deals and Pipeline. The current page is shown as a filled Midnight pill. The search box for the current list sits at the right end of the bar (Concern 15).
+- **R2.2** Each page has a title and its main action (for example, "Add deal") at the top right, under the top bar.
 - **R2.3** Every record page has a link back to its list, and every linked record shown is a link to that record's page.
 - **R2.4** Each page has its own address, so refresh, back, forward and bookmarks work. Unknown addresses show a "Page not found" screen with a link to the dashboard.
 - **R2.5** The layout is designed for screens 1280px wide and up, and still works down to 1024px. Phones are out of scope.
 
 ### R3. Tables (Organizations, Contacts, Deals)
 
-- **R3.1** A search box filters rows as you type, matching any visible text column and ignoring case.
+- **R3.1** The top-bar search box filters rows as you type, matching any visible text column and ignoring case.
 - **R3.2** Clicking a column heading sorts by it, clicking again reverses the order, and an arrow shows the current sort. Money, numbers and dates sort by value, not as text.
 - **R3.3** Each row has Edit and Delete actions. Clicking anywhere else on the row opens the record's page.
 - **R3.4** An "Add" button opens a form to create a record. After it's saved, the table shows the new row and a short confirmation appears.
@@ -91,17 +97,17 @@ Numbered so plans, tests and reviews can refer to them. "Must" is required for t
 ### R9. Pipeline
 
 - **R9.1** Six columns in stage order: New, Qualified, Proposal, Negotiation, Won and Lost.
-- **R9.2** Each card shows the deal's name, organization, value, probability and close date, plus the Late badge if it applies. Clicking a card opens the deal.
+- **R9.2** Each card shows the deal's name and organization. Beside them is a probability ring in the stage color, with the percentage in the middle. Below are the value and the close date with a calendar icon. A late deal also shows "Late · was due 4 Dec". Clicking a card opens the deal.
 - **R9.3** Cards can be dragged to any position in any column, with the mouse or the keyboard. A card stays exactly where it's dropped, after a refresh and after a restart.
 - **R9.4** Dropping a card in another column changes the deal's stage. That applies R8.2 to R8.4, so the probability changes, Won and Lost set the close date, and a stage-change entry is written.
-- **R9.5** The board header shows the total value and expected revenue of all open deals. Each column header shows its deal count and total value, plus its expected revenue for the four open stages. All of these update the moment a card is dropped, before the server replies. If the server rejects the move, the card goes back and an error message appears.
-- **R9.6** Each column has an "Add deal" button that opens the deal form with that stage already chosen.
-- **R9.7** A search box above the board hides the cards that don't match.
+- **R9.5** Three figure tiles at the top right of the page show the open pipeline value, the expected revenue of open deals, and how many deals are running late. Each column header shows its deal count, and under it the column's total value, plus its expected revenue for the four open stages. All of these update the moment a card is dropped, before the server replies. If the server rejects the move, the card goes back and an error message appears.
+- **R9.6** Each column ends with a "New deal" button that opens the deal form with that stage already chosen. An "Add deal" button beside the figure tiles opens it at New.
+- **R9.7** The top-bar search hides the cards that don't match. Column figures still count every deal, and the column header says "2 of 3 shown" while a search is active.
 
 ### R10. Activities and follow-ups
 
 - **R10.1** Fields: type (note, call or email), contact and/or deal, description, date and time it happened (defaults to now), an optional follow-up date, and a done flag.
-- **R10.2** An activity is logged from a contact's or deal's page, already linked to that record. When logged from a deal, the deal's main contact is filled in too and can be cleared.
+- **R10.2** An activity is logged from a contact's or deal's page, already linked to that record. When logged from a deal, the deal's main contact is filled in too and can be cleared. The dashboard's "Log activity" button opens the same form with empty contact and deal pickers, at least one of which must be chosen.
 - **R10.3** Timelines show the newest first, each entry with an icon for its type, its description, when it happened, and a follow-up chip if it has one ("Follow up 12 Dec", "Overdue", "Done").
 - **R10.4** Activities can be edited and deleted (with a confirmation) from any timeline. Stage-change entries are written by the app and can't be edited or deleted.
 - **R10.5** A follow-up that isn't done shows on the dashboard as a task until it's marked done. It can be marked done from the dashboard or a timeline with one click.
@@ -110,18 +116,19 @@ Numbered so plans, tests and reviews can refer to them. "Must" is required for t
 
 Every figure is worked out from the current data each time the dashboard loads, so a deal marked won or a new follow-up shows straight away.
 
-- **R11.1** **Headline figures**, as four tiles:
-  - Revenue won this month, with the change from last month.
-  - Deals won this month.
+- **R11.0** **Greeting**: a large serif line that changes with the data, such as "Good morning. *Three follow-ups* are overdue." or "Good afternoon. *Nothing* is overdue." The date sits under it and the "Log activity" button to the right.
+- **R11.1** **Headline figures**, as four tiles, each with a small icon:
+  - Revenue won this month, as a Midnight tile, the only dark one, with "December so far" and the number of deals won this month.
   - Open pipeline value and number of open deals.
   - Expected revenue from open deals.
-- **R11.2** **Revenue won, month by month** as a line chart for the last 12 months, by close date of Won deals.
-- **R11.3** **Deals won and lost, month by month** as a bar chart for the last 12 months, won and lost side by side.
-- **R11.4** **Pipeline by stage** as a horizontal stacked bar across the four open stages, showing each stage's value and expected revenue.
-- **R11.5** **Sales funnel**: the value that reached each stage, New through Won, with the share of value kept from one stage to the next (see Concern 6).
-- **R11.6** **Follow-ups**: overdue ones first (in Raspberry, oldest first), then upcoming ones in the next 7 days. Each shows what it's about, a link to the record, and a "Done" button.
-- **R11.7** **Recent activity**: the 10 newest activities and stage changes, with links to their records.
-- Hovering on any chart shows exact figures. Clicking a stage in the pipeline visual opens the Pipeline page.
+  - Revenue won in the last 12 months, with the number of deals won and the win rate.
+- **R11.2** **Revenue won, month by month** as a smooth line chart with a soft fill for the last 12 months, by close date of Won deals. The current month is dashed (Concern 16).
+- **R11.3** **Won and lost** as a bar chart of deals won and lost per month, side by side, for the last 6 months. It's a narrow tile, and 6 months keeps the bars readable.
+- **R11.4** **Open pipeline** as a donut of value by open stage, with the open total and the deal count in the middle. A legend lists each stage's deal count, probability, value and expected revenue.
+- **R11.5** **Sales funnel** as vertical bars, New through Won. Each bar shows the value that reached that stage, with the share kept from the stage before it underneath, such as "78% kept" (see Concern 6).
+- **R11.6** **Follow-ups**: overdue ones first, oldest first, each with a Raspberry date tile. Then upcoming ones in the next 7 days, with white date tiles. Each shows what it's about, the organization, and a checkbox that marks it done. The panel shows up to 5 and scrolls for more.
+- **R11.7** **Recent activity**: the 6 newest activities and stage changes, as cards in a 3 × 2 grid. Each card shows the type with its icon, when it happened, the text, and a link to the record.
+- Hovering on any chart shows exact figures. Clicking a stage in the donut opens the Pipeline page.
 
 ### R12. Sample data
 
@@ -137,7 +144,7 @@ Every figure is worked out from the current data each time the dashboard loads, 
 
 #### Principles
 
-The app should feel calm, sharp and professional, the way a good finance tool feels. Most of the screen is white panels on a cool grey page, Midnight text and generous spacing. Brand colors are kept for meaning (stages, status, charts and the primary action), so they stand out when they appear.
+The app should feel calm, sharp and professional, the way a good finance tool feels, with a slightly editorial touch from the serif greeting (mockup C). Most of the screen is generously rounded white panels on a cool grey page, arranged in a bento grid, with Midnight text and generous spacing. Brand colors are kept for meaning (stages, status, charts and the primary action), so they stand out when they appear. Midnight is used as a fill sparingly: the active nav pill and the first headline tile.
 
 #### Colors
 
@@ -169,13 +176,14 @@ Chart series follow the brand order: Sea Green first, then Marigold, Coral, Ceru
 
 #### Type
 
-- **Instrument Sans** for all headings, labels and body text. Body is 14px, page titles 24px semibold, panel titles 16px semibold.
-- **JetBrains Mono** for every figure in tables, tiles, cards and charts (money, percentages, counts, dates in tables), with tabular numbers so columns line up.
-- **Instrument Serif** is used once: the tagline under the product name in the sidebar ("Your sales, in order") and the dashboard greeting line. Nowhere else.
+- **Instrument Sans** for all headings, labels and body text. Body is 14px, page titles 28px semibold, panel titles 14px semibold with a 12px muted line under them.
+- **JetBrains Mono** for every figure in tables, tiles, cards and charts (money, percentages, counts, dates in tables), with tabular numbers so columns line up. Headline tiles are 30px.
+- **Instrument Serif** is used in two places only: the tagline beside the product name in the top bar ("Your sales, in order") and the dashboard greeting at 44px, with its key phrase in italic Sea Green text (`--primary-text`). Page titles stay in Instrument Sans (Concern 13).
 
 #### Surfaces and shapes
 
-- Panels and cards are white, with 12px rounded corners and no outline, sitting on the grey page. Separation comes from a very soft shadow (`0 1px 2px` Midnight at 6%) and spacing, not borders.
+- Panels are white, with 18px rounded corners and no outline, sitting on the grey page. The top bar uses 16px, and items inside panels use 12px. Separation comes from a very soft shadow (`0 1px 2px` Midnight at 6%) and spacing, not borders.
+- Items inside a panel, such as follow-ups, activity cards and deal cards, sit on the page grey (`--page`), not white, so they read as part of the panel.
 - No borders along one edge of a panel, and no full-width rule under the page header (brand rules).
 - Inputs have a light `--line` outline and an 8px radius. The focus ring is a 2px Sea Green ring.
 - Badges are pill-shaped with a soft tint of their color at about 15% and dark text in the matching text shade.
@@ -191,23 +199,26 @@ Short (150 to 200ms) and only where it helps you follow what's happening: cards 
 
 ### Screens
 
-**App shell.** A fixed left sidebar, 240px wide, Midnight on white. It has the product name in Instrument Sans semibold with the serif tagline under it, the five nav links with icons, and the version at the bottom. The content area is on the page grey, with a page header (title and actions) and the page's panels below.
+**App shell.** The content is centred, up to 1440px wide, with 28px side padding. At the top is a floating white bar with 16px corners. From left to right, it holds the product name (Instrument Sans semibold) with the serif tagline beside it, the five nav links as text (the active one a filled Midnight pill with white text), and the page's search box on a grey fill at the right end. There is no sidebar.
 
-**Dashboard.** The layout from top to bottom:
-1. A greeting line with today's date, in Instrument Serif.
-2. A row of the four headline tiles.
-3. Revenue won (line chart, two thirds wide) next to the follow-ups list (one third).
-4. Deals won and lost (bar chart) next to the sales funnel.
-5. Pipeline by stage as a full-width stacked bar, with each stage's figures under it.
-6. Recent activity.
+**Dashboard.** A 12-column bento grid with 16px gaps. From top to bottom:
+1. The serif greeting with the date under it, and "Log activity" on the right.
+2. Four headline tiles, 3 columns each. The first is Midnight with Mist text.
+3. Revenue won as a line chart (8 columns), next to follow-ups (4).
+4. The open pipeline donut (5 columns), the sales funnel (4) and won and lost (3).
+5. Recent activity as a 3 × 2 grid of cards (12 columns).
 
 This is the screen that should impress. The charts are large, well spaced and clearly labelled, and the follow-ups panel makes overdue items impossible to miss.
 
-**Tables.** One panel holds the toolbar (search, plus the status filter on Contacts) and the table. Rows are 48px tall with a hover tint. Row actions sit at the end as icon buttons with tooltips. There's no pagination, since the data is small and scrolling is fine. The table header sticks to the top when scrolling.
+**Tables.** One white panel with 18px corners holds the table, with the status filter on Contacts shown as segmented pills above it. Search lives in the top bar. Rows are 48px tall with a hover tint. Row actions sit at the end as icon buttons with tooltips. There's no pagination, since the data is small and scrolling is fine. The table header sticks to the top when scrolling.
 
 **Record pages.** A header panel holds the name, key facts as label and value pairs, and actions (Edit, Delete, plus Log activity on contacts and deals). Below it are two columns: linked records on the left and the timeline on the right. A deal's page also has a stage stepper, six steps with the current one filled in its stage color, and clicking a step moves the deal there.
 
-**Pipeline.** A full-width board with six equal columns that scroll sideways below 1280px. Each column has a header (a stage-colored dot, the name, count, total and expected revenue) and a light tinted background. The cards are white and lift slightly while dragged. A drop line shows exactly where the card will land. The Won and Lost columns are visually quieter than the open ones.
+**Pipeline.** The header row has the title and a one-line hint ("Drag a card to change its stage or its place in the column.") on the left. The three figure tiles and "Add deal" are on the right.
+
+Below is a board of six equal columns, which scrolls sideways below 1280px. Each column is a white panel. Its header is a pill filled with the stage color, holding the stage name and the count (white text on Negotiation and Won, Midnight on the others). Under it are the column's total value and expected revenue.
+
+Cards sit on the page grey. While dragged, a card turns white, tilts slightly and lifts with a deeper shadow. A 3px Sea Green line shows exactly where it will land. The Won and Lost columns are quieter: half-transparent white with no shadow. Each column ends with a "New deal" button outlined in a faint line.
 
 **Dialogs.** Centered, 480px wide (560px for deals), with the title, fields in one column, and Cancel and Save at the bottom right. Delete confirmations use a Raspberry "Delete" button.
 
@@ -317,6 +328,8 @@ After any change, the frontend refreshes the affected TanStack Query caches: the
 - **Follow-up state:** `done` → done; `follow_up_date < today` → overdue; `follow_up_date <= today + 7 days` → upcoming; later → scheduled. Only overdue and upcoming show on the dashboard.
 - **Funnel:** for each stage from New to Won, the total value of deals that are at that stage or later now (Lost doesn't count as later), or that have a stage-change entry into that stage.
 - **Expected revenue** = `value × probability / 100`, rounded to whole cents, open deals only.
+- **Win rate** = deals won ÷ (deals won + deals lost), by close date in the last 12 months, as a whole percentage. It shows "No closed deals yet" when nothing has closed.
+- **Greeting:** "Good morning" before 12:00, "Good afternoon" before 18:00, "Good evening" after. The italic phrase is the overdue follow-up count in words ("Three follow-ups", "One follow-up"), or "Nothing" when none are overdue.
 
 ### Persistence, seeding and tests
 

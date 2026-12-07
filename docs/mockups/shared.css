@@ -1,0 +1,70 @@
+/* Brand tokens shared by the three mockups (see spec.md, Look and feel). */
+:root {
+  --page: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-muted: rgba(7, 59, 76, 0.65);
+  --ink-faint: rgba(7, 59, 76, 0.45);
+  --line: rgba(7, 59, 76, 0.10);
+  --wash: rgba(7, 59, 76, 0.04);
+
+  --sea: #06D6A0;
+  --marigold: #FFC145;
+  --coral: #F78C6B;
+  --cerulean: #118AB2;
+  --raspberry: #EF476F;
+  --won: #04A57B;
+  --lost: rgba(7, 59, 76, 0.35);
+  --mist: #CDD8DB;
+
+  --sea-text: #037D5E;
+  --marigold-text: #8A5E00;
+  --coral-text: #A84422;
+
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.04);
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.muted { color: var(--ink-muted); }
+.faint { color: var(--ink-faint); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.badge.late { background: var(--raspberry); color: #fff; }
+.badge.overdue { background: rgba(239, 71, 111, 0.14); color: #B3214A; }
+.badge.soon { background: rgba(17, 138, 178, 0.12); color: #0D6E8F; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; border-radius: 8px; padding: 8px 14px;
+  font: 600 13px var(--sans); cursor: pointer;
+  background: var(--sea); color: var(--ink);
+}
+.btn.ghost { background: var(--wash); color: var(--ink); }
+.search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel); border-radius: 8px; padding: 8px 12px;
+  box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-faint); min-width: 240px;
+}
+.icon { width: 18px; height: 18px; flex: none; }
+
+[data-screen] { display: none; }
+[data-screen].on { display: block; }

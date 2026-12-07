@@ -1,9 +1,10 @@
 {
   "meta": {
     "version": 1,
-    "nodeCount": 11,
-    "edgeCount": 33,
+    "nodeCount": 30,
+    "edgeCount": 58,
     "languages": [
+      "javascript",
       "python"
     ],
     "scopes": [
@@ -166,6 +167,273 @@
       "exported": true,
       "origin": "ast",
       "body_hash": "e583340114a54f1a4132b8802f33d746988cca56f4cb79e443399f374e7fb2df",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js",
+      "name": "shared.js",
+      "kind": "file",
+      "path": "docs/mockups/shared.js",
+      "span": "L1-L218",
+      "signature": null,
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "92fc3294b4daf0fc1ec64d2dc696bb34135279be534673c601184da38b6d882b",
+      "chars": 14395,
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#day",
+      "name": "day",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L77-L81",
+      "signature": "day = (iso)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "971ac4ae1996264df7fdfc9c5eb749370be30cb35ae360f3b1dfcb49b3f3ffb5",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#dealsIn",
+      "name": "dealsIn",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L84-L84",
+      "signature": "dealsIn = (key)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "c26102acf2971e0dc0a7e6578fd6ea7148583f933ce2c347bac24e2803973ef1",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#donut",
+      "name": "donut",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L192-L202",
+      "signature": "function donut({ parts, size = 200, thickness = 26, center = \"\" })",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "002077f3f860c458197a3bd8f7c9c4e44a18ba22db2f3f7f25282e5c2b096a5c",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#groupedBars",
+      "name": "groupedBars",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L169-L190",
+      "signature": "function groupedBars({ a, b, labels, w = 640, h = 240, colorA = \"#06D6A0\", colorB = \"rgba(7,59,76,0.28)\" })",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "28cdc3a9de6a49bf85b37efbbc890c9b8133161a7c2646f9ccd5fa96468bf9e2",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#groupedBars.bar",
+      "name": "bar",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L180-L183",
+      "signature": "bar = (x, v, c)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "047a5947e07ea3e9a9482c3d6bbe06ec61ef73ca9468074679e8e35b381c3301",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#groupedBars.y",
+      "name": "y",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L174-L174",
+      "signature": "y = (v)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "004db83ff6a06f87600bfda3418e4f0f33c9a1fb7267f136b3f69e105bb3301a",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#icon",
+      "name": "icon",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L112-L113",
+      "signature": "icon = (name, cls = \"icon\")",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "b76455b6b635b14454c04a3e4f32ccb3bae9d6dfb066b8942032bc2d6ff7a965",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#initials",
+      "name": "initials",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L82-L82",
+      "signature": "initials = (name)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "173562bb846837d9eb86c226d98f79b5fddaaaaa39b6867974c0772314d364d9",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#lineChart",
+      "name": "lineChart",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L121-L167",
+      "signature": "function lineChart({ values, labels, w = 640, h = 240, color = \"#06D6A0\", stroke = \"#04A57B\", id = \"g\", grid = true })",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "af5d09bc8d96a16baf6aba168c21053d31e0970d98daebee37108f14b5c970b6",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#lineChart.x",
+      "name": "x",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L124-L124",
+      "signature": "x = (i)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "ccb9cbdf183bf160c69a5156ebd678edec5f7422cfe60dc8ba2d4a5197909fdf",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#lineChart.y",
+      "name": "y",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L125-L125",
+      "signature": "y = (v)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "004db83ff6a06f87600bfda3418e4f0f33c9a1fb7267f136b3f69e105bb3301a",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#money",
+      "name": "money",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L72-L72",
+      "signature": "money = (v)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "d1d09a924cf463dca14fb7513756ee9cde8360f1229844eff9494146410aa4b1",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#moneyShort",
+      "name": "moneyShort",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L73-L76",
+      "signature": "moneyShort = (v)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "6d13aefc78f5de940ce444d49929682591dc439c48fed24c69c8a427b6eb5343",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#niceMax",
+      "name": "niceMax",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L116-L119",
+      "signature": "function niceMax(v)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "8dac5b7dd5235590e4ad3c3df3c66a70dc161fce12d778a90efd5fab16858141",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#route",
+      "name": "route",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L211-L215",
+      "signature": "function route()",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "cf4cb06dc4019ca5cc44e00456ba8582328030e1b189396b109105d862dccfdc",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#sparkline",
+      "name": "sparkline",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L204-L208",
+      "signature": "function sparkline(values, { w = 120, h = 32, stroke = \"#04A57B\" } = {})",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "d349844f06eef205d45826808ce116fca67617d3c0cf6462b1b7a3e7489341ac",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#stageOf",
+      "name": "stageOf",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L83-L83",
+      "signature": "stageOf = (key)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "afdbe2bcfb37854ee1a077f291478069508b0ac04a7058194a9536a855ef019b",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "docs/mockups/shared.js#sum",
+      "name": "sum",
+      "kind": "function",
+      "path": "docs/mockups/shared.js",
+      "span": "L85-L85",
+      "signature": "sum = (list, f)",
+      "exported": false,
+      "origin": "ast",
+      "body_hash": "0d80dc8f0311037c626db998e09eb14ea0a5d1300b67c7b73a3af87bbdaa8c75",
       "summary_state": "pending",
       "summary": null,
       "crux": null
@@ -368,6 +636,156 @@
       "source": "course/check_supabase.py#read_settings",
       "target": "course/check_supabase.py#missing",
       "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#sum",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#day",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#dealsIn",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#donut",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#groupedBars",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#icon",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#initials",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#lineChart",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#money",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#moneyShort",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#niceMax",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#route",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#sparkline",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#stageOf",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js",
+      "target": "docs/mockups/shared.js#sum",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#donut",
+      "target": "docs/mockups/shared.js#sum",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#groupedBars",
+      "target": "docs/mockups/shared.js#groupedBars.bar",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#groupedBars",
+      "target": "docs/mockups/shared.js#groupedBars.bar",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#groupedBars",
+      "target": "docs/mockups/shared.js#groupedBars.y",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#lineChart",
+      "target": "docs/mockups/shared.js#lineChart.x",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#lineChart",
+      "target": "docs/mockups/shared.js#money",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#lineChart",
+      "target": "docs/mockups/shared.js#moneyShort",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#lineChart",
+      "target": "docs/mockups/shared.js#niceMax",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#lineChart",
+      "target": "docs/mockups/shared.js#lineChart.x",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "docs/mockups/shared.js#lineChart",
+      "target": "docs/mockups/shared.js#lineChart.y",
+      "relation": "contains",
       "confidence": "extracted"
     }
   ]

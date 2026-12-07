@@ -1,0 +1,374 @@
+{
+  "meta": {
+    "version": 1,
+    "nodeCount": 11,
+    "edgeCount": 33,
+    "languages": [
+      "python"
+    ],
+    "scopes": [
+      {
+        "prefix": "",
+        "label": "",
+        "markers": []
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "course/check_supabase.py",
+      "name": "check_supabase.py",
+      "kind": "file",
+      "path": "course/check_supabase.py",
+      "span": "L1-L192",
+      "signature": null,
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "55dd0cfa9235b97c2e7b57348246255ffa2ade32d2298d362ae0229afaca43f7",
+      "chars": 8335,
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#check_auth",
+      "name": "check_auth",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L149-L165",
+      "signature": "def check_auth(url: str, key: str) -> None",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "1128337ce7bc946b7c8c4fdb6fb2fdbab1978f6522c9d11d22e4f444a1fbdbba",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#check_database",
+      "name": "check_database",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L132-L146",
+      "signature": "def check_database(url: str) -> None",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "6ade2b4069e0d946f580ea990dea5bcadb9109705097564097262cd599f15808",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#check_database_url",
+      "name": "check_database_url",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L76-L106",
+      "signature": "def check_database_url(url: str) -> str | None",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "932a365c760d05c48c7bbeaf2fd19de04dd77e116e30e3492f52546830c3885b",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#check_key",
+      "name": "check_key",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L121-L129",
+      "signature": "def check_key(key: str) -> bool",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "150b308f695b31dafca51ce68ebbf942752d48d2ca40032483b4bc7a4bdce022",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#check_project_url",
+      "name": "check_project_url",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L109-L118",
+      "signature": "def check_project_url(url: str, ref: str | None) -> bool",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "aab1c2f5d36926fdfbcfd2391ea60ac1feb744e390e167737b0a6281c95119f5",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#fix",
+      "name": "fix",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L40-L42",
+      "signature": "def fix(message: str) -> None",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "5dd2e4acb8b094e2d44566880237e60ad9380e2f352b79b457e00c92fbf3e040",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#main",
+      "name": "main",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L168-L187",
+      "signature": "def main() -> int",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "599c54213153f02d5e0bb3b5c2a1289bb9231d81a420905e9cea972e7583b734",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#missing",
+      "name": "missing",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L66-L73",
+      "signature": "def missing(name: str, values: dict[str, str | None]) -> str",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "516006dafb4e7c680e5dcd211264ee663ad1d89f5e223ea8945460d51687d7e5",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#ok",
+      "name": "ok",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L36-L37",
+      "signature": "def ok(message: str) -> None",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "9d1b3ce64eefb7cacef4eee1f1899e8a8bf20564cb2ca6d31c4d4b6537512d54",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    },
+    {
+      "id": "course/check_supabase.py#read_settings",
+      "name": "read_settings",
+      "kind": "function",
+      "path": "course/check_supabase.py",
+      "span": "L45-L63",
+      "signature": "def read_settings() -> dict[str, str]",
+      "exported": true,
+      "origin": "ast",
+      "body_hash": "e583340114a54f1a4132b8802f33d746988cca56f4cb79e443399f374e7fb2df",
+      "summary_state": "pending",
+      "summary": null,
+      "crux": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#main",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#check_auth",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#check_database",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#check_database_url",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#check_key",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#check_project_url",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#fix",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#main",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#missing",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#ok",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "course/check_supabase.py#read_settings",
+      "relation": "contains",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "importlib",
+      "relation": "imports",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "pathlib",
+      "relation": "imports",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "re",
+      "relation": "imports",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py",
+      "target": "sys",
+      "relation": "imports",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_auth",
+      "target": "course/check_supabase.py#fix",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_auth",
+      "target": "course/check_supabase.py#ok",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_database",
+      "target": "course/check_supabase.py#fix",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_database",
+      "target": "course/check_supabase.py#ok",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_database_url",
+      "target": "course/check_supabase.py#fix",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_database_url",
+      "target": "course/check_supabase.py#ok",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_key",
+      "target": "course/check_supabase.py#fix",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_key",
+      "target": "course/check_supabase.py#ok",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_project_url",
+      "target": "course/check_supabase.py#fix",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#check_project_url",
+      "target": "course/check_supabase.py#ok",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#main",
+      "target": "course/check_supabase.py#check_auth",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#main",
+      "target": "course/check_supabase.py#check_database",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#main",
+      "target": "course/check_supabase.py#check_database_url",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#main",
+      "target": "course/check_supabase.py#check_key",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#main",
+      "target": "course/check_supabase.py#check_project_url",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#main",
+      "target": "course/check_supabase.py#read_settings",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#read_settings",
+      "target": "course/check_supabase.py#fix",
+      "relation": "calls",
+      "confidence": "extracted"
+    },
+    {
+      "source": "course/check_supabase.py#read_settings",
+      "target": "course/check_supabase.py#missing",
+      "relation": "calls",
+      "confidence": "extracted"
+    }
+  ]
+}

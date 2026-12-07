@@ -1,0 +1,23 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web --prefix-colors cyan,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run uvicorn accountable.main:app --port 8000 --reload --reload-dir backend",
+    "dev:web": "npm run dev --workspace frontend",
+    "seed": "uv run python -m accountable.seed",
+    "test": "npm run test:web && npm run test:api && npm run test:e2e",
+    "test:web": "npm run test --workspace frontend",
+    "test:api": "uv run pytest -q",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0"
+  }
+}

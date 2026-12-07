@@ -1,6 +1,82 @@
-The project has not yet started.
+# Status
 
-- Intent clarified (2026-12-07): `docs/intent.md` now covers what deleting does to linked records, which links are required, form checks, the probability for each stage, close dates when a deal is won or lost, Won and Lost columns on the board, how much sample data there is and how its dates are set, and what success looks like.
-- Spec written (2026-12-07): `docs/spec.md` has the requirements (R1 to R12), the design (brand look, screens, architecture, data model, API, business rules, tests) and 12 concerns to review at the top. No code yet.
-- Mockups (2026-12-07): three directions for the dashboard and pipeline in `docs/mockups/`. Mockup C (Studio) chosen, and `docs/spec.md` updated to match it.
-- Plan written (2026-12-07): `docs/plan.md` lists the files to create, nine phases of work (walking skeleton, backend rules and seed, API, frontend foundation, organizations and contacts, deals, pipeline, dashboard, polish), the main risks, and the unit and end-to-end tests that prove each success criterion. No code yet.
+The MVP is built and every automated test passes. It still needs one person's walkthrough by hand before it's called done (success criterion 8, below).
+
+## How to run it
+
+You need, installed once:
+
+- Node.js 24 or later
+- `uv` (https://docs.astral.sh/uv/). It installs Python 3.12 and the backend packages by itself.
+- Google Chrome, only to run the end-to-end tests
+
+The first time, from the repo root:
+
+```
+npm install
+npm run dev
+```
+
+Every time after that:
+
+```
+npm run dev
+```
+
+Then open http://localhost:5173. The app starts on the dashboard, filled with sample data the first time.
+
+Other commands:
+
+- `npm run seed` replaces all data with fresh sample data. It works while the app is running; refresh the page afterwards.
+- `npm test` runs the frontend, backend and end-to-end tests. They use their own database file (`e2e/.data/`), never `data/accountable.db`, and work while `npm run dev` is running.
+
+Your data lives in `data/accountable.db`.
+
+## Progress
+
+- Intent clarified (2026-12-07): `docs/intent.md` covers deleting, required links, form checks, stage probabilities, close dates, the board, sample data and success criteria.
+- Spec written (2026-12-07): `docs/spec.md` has requirements R1 to R12, the design, and 16 concerns, each with the answer the build follows.
+- Mockups (2026-12-07): mockup C (Studio) chosen, in `docs/mockups/`.
+- Plan written (2026-12-07): `docs/plan.md`.
+- Built (2026-12-08), following the plan's nine phases:
+  - Phase 0: `npm run dev`, `npm run seed` and `npm test` work on Windows, with fonts bundled so nothing loads from the internet.
+  - Phases 1 and 2: the backend's rules, sample data and JSON API.
+  - Phases 3 to 7: the app shell, organizations, contacts, deals, pipeline board and dashboard.
+  - Phase 8: contrast checks, the end-to-end tests, and a walkthrough in a browser.
+
+## Tests
+
+251 tests, all passing on 2026-12-08:
+
+- Backend, pytest: 135 (`backend/tests/`)
+- Frontend, Vitest: 83 (`frontend/src/**/*.test.ts(x)`)
+- End-to-end, Playwright in Chrome: 33 (`e2e/`), one file per success criterion from 1 to 7. Each test fails if the browser console shows an error. The SC7 test saves full-page screenshots of every screen to `test-results/screens/` for checking by eye.
+
+## Success criterion 8: still to do by hand
+
+Someone should use the app end to end in Chrome the way a salesperson would, with the console open: every section and every action, each screen checked against mockup C. I did a pass with a headless browser and found nothing broken, but that doesn't replace a person's eyes. Things worth trying by hand that the tests only cover in part: dragging cards on the board with the mouse at different speeds, keyboard dragging (focus a card, Space, arrow keys, Space), and the dashboard's chart tooltips.
+
+## Decisions made during the build
+
+These differ from, or add to, the spec. Each one is small:
+
+- **The funnel counts the furthest stage a deal ever reached.** A deal counts at every stage up to that one. The spec counts a deal at a stage only if a stage-change entry moved it into that stage. The two give different answers when a deal skips a stage, and only this one never shows more value at a later stage than an earlier one.
+- **A deal's stage can change without an organization.** The stage stepper and the Mark won and Mark lost buttons work like a drag on the board, so they don't block a deal whose organization was deleted. The edit form still asks for one (R5.2).
+- **A deal added straight into Won or Lost closes today,** unless a close date is given.
+- **An empty Value means US$0,** since value isn't in R4.2's required list.
+- **Pickers are the browser's own select,** not Radix Select. It's simpler, works with the keyboard, and screen readers handle it well.
+- **The Deals table opens sorted by stage,** so open deals come first. The Won and Lost columns on the board show the most recently closed first.
+- **Numbers sort largest first** on the first click of a column heading, and smallest first on the second.
+- **Muted text is Midnight at 72%,** not the spec's 65%, so small text stays above 4.5:1 contrast on white and on the page grey.
+
+## Known issues
+
+- **Brand color pairs below 4.5:1 contrast for small text.** White on Cerulean (the Negotiation pill, 3.96:1), white on Raspberry (Late badges, 3.62:1) and white on the Won green (3.15:1). The brand and the spec set these pairs. They pass the 3:1 level for large text. Changing them is a brand decision.
+- **A deal moved back from Won or Lost shows as late,** because it keeps its close date (Concern 5, as agreed).
+
+## Later
+
+Nothing from outside R1 to R12 was built. Ideas noted along the way:
+
+- A "last 90 days" filter for the Won and Lost columns (Concern 14).
+- Moving search and sort to the server, if the data grows.

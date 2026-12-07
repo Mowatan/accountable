@@ -80,3 +80,8 @@ tmp/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# The app's database folder and the e2e tests' own database
+/data/
+/e2e/.data/
+.gstack/

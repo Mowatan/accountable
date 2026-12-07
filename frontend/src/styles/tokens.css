@@ -1,0 +1,31 @@
+/* Brand design tokens (spec: Look and feel). Swap these values for a dark mode later. */
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: rgb(7 59 76 / 0.72); /* 72% keeps small text above 4.5:1 on white and on the page grey */
+  --ink-faint: rgb(7 59 76 / 0.45);
+  --line: rgb(7 59 76 / 0.1);
+  --wash: rgb(7 59 76 / 0.04);
+  --mist: #cdd8db;
+
+  --primary: #06d6a0;
+  --primary-text: #037d5e;
+  --secondary: #ffc145;
+  --secondary-text: #8a5e00;
+  --tertiary: #f78c6b;
+  --tertiary-text: #a84422;
+  --info: #118ab2;
+  --info-text: #0d6e8f;
+  --alert: #ef476f;
+  --alert-text: #b3214a;
+  --won: #04a57b;
+  --lost: rgb(7 59 76 / 0.35);
+
+  --shadow: 0 1px 2px rgb(7 59 76 / 0.06), 0 4px 16px rgb(7 59 76 / 0.04);
+  --shadow-lift: 0 14px 32px rgb(7 59 76 / 0.18);
+
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

@@ -34,10 +34,10 @@ Your data lives in `data/accountable.db`.
 
 ## Progress
 
-- Intent clarified (2026-12-07): `docs/intent.md` covers deleting, required links, form checks, stage probabilities, close dates, the board, sample data and success criteria.
+- Intent clarified (2026-12-07): `docs/changes/mvp/intent.md` covers deleting, required links, form checks, stage probabilities, close dates, the board, sample data and success criteria.
 - Spec written (2026-12-07): `docs/spec.md` has requirements R1 to R12, the design, and 16 concerns, each with the answer the build follows.
 - Mockups (2026-12-07): mockup C (Studio) chosen, in `docs/mockups/`.
-- Plan written (2026-12-07): `docs/plan.md`.
+- Plan written (2026-12-07): `docs/changes/mvp/plan.md`.
 - Built (2026-12-08), following the plan's nine phases:
   - Phase 0: `npm run dev`, `npm run seed` and `npm test` work on Windows, with fonts bundled so nothing loads from the internet.
   - Phases 1 and 2: the backend's rules, sample data and JSON API.
@@ -53,6 +53,7 @@ Your data lives in `data/accountable.db`.
   
   Kept as the spec says, not as the mockup shows: the search box is hidden on the dashboard (Concern 15) and the Pipeline title is in Instrument Sans (Concern 13).
 - `npm test` hardened (2026-12-08): it now runs all three suites even when one fails, prints a PASS or FAIL summary and exits non-zero on any failure (`scripts/test.mjs`). It also stops test servers that an interrupted run left behind. `AGENTS.md` says to run it before calling work done.
+- Docs reorganized for future changes (2026-12-08): `docs/spec.md` now describes the whole product as it stands, with the problem statement, the acceptance criteria and the build decisions below folded in. Each change gets its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`. No code changed.
 
 ## Tests
 
@@ -68,7 +69,7 @@ Someone should use the app end to end in Chrome the way a salesperson would, wit
 
 ## Decisions made during the build
 
-These differ from, or add to, the spec. Each one is small:
+These differed from, or added to, the spec as first written. Each one is small, and all of them are now part of `docs/spec.md`:
 
 - **The funnel counts the furthest stage a deal ever reached.** A deal counts at every stage up to that one. The spec counts a deal at a stage only if a stage-change entry moved it into that stage. The two give different answers when a deal skips a stage, and only this one never shows more value at a later stage than an earlier one.
 - **A deal's stage can change without an organization.** The stage stepper and the Mark won and Mark lost buttons work like a drag on the board, so they don't block a deal whose organization was deleted. The edit form still asks for one (R5.2).

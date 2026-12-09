@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan turns `docs/spec.md` into an order of work. The spec says what to build and `docs/intent.md` says why. Where this plan disagrees with either, they win and this plan gets fixed. Requirement numbers (R1.1 and so on) and concern numbers refer to the spec. Success criteria (SC1 to SC8) refer to `intent.md`.
+This plan turns `docs/spec.md` into an order of work. The spec says what to build and `intent.md` (in this folder) says why. Where this plan disagrees with either, they win and this plan gets fixed. Requirement numbers (R1.1 and so on) and concern numbers refer to the spec. Success criteria (SC1 to SC8) refer to `intent.md`.
 
 The repo has no app code yet, so every app file below is new. The plan follows the spec's proposals for all 16 concerns.
 
@@ -14,7 +14,7 @@ The repo has no app code yet, so every app file below is new. The plan follows t
 | `package-lock.json` | Locked npm versions |
 | `pyproject.toml`, `uv.lock` | Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2, pytest, with `backend/` as the package root |
 | `.gitignore` | Add `data/` (the `*.db` rule already covers the database file) |
-| `docs/plan.md` | This file |
+| `docs/changes/mvp/plan.md` | This file |
 | `docs/STATUS.md` | Prerequisites, the first-run commands, the everyday command, the reset command, and progress after each phase |
 
 ### Backend (`backend/`)

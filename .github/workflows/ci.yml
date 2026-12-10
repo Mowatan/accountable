@@ -1,0 +1,58 @@
+# Runs every check on every push to any branch. It uses no secrets.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every commit on every branch, for gitleaks.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # gitleaks goes first, so a leaked secret fails the run straight away.
+      - name: Install gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          release="https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION"
+          curl -sSfLO "$release/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$release/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          mkdir gitleaks
+          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -C gitleaks gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      # The runner's own Node runs the script; the project's Node is set up next.
+      - name: Look for secrets (gitleaks)
+        run: node scripts/gitleaks.mjs
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      # No version given, so it installs the latest uv. uv installs Python 3.12 itself, from .python-version.
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - run: npm ci
+
+      # The end-to-end tests use the Google Chrome already on GitHub's runner.
+      - run: npm run check
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/

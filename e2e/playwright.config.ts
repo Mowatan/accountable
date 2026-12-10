@@ -15,7 +15,9 @@ export default defineConfig({
   fullyParallel: false,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: [["list"]],
+  // The HTML report, with a trace of each failed test, is what CI uploads when a run fails.
+  // To open it here: npx playwright show-report playwright-report
+  reporter: [["list"], ["html", { outputFolder: "../playwright-report", open: "never" }]],
   outputDir: "../test-results",
   use: {
     baseURL: BASE_URL,

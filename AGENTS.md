@@ -25,6 +25,8 @@ Run `npm run check` from the repo root before you call any piece of work done, a
 
 `npm run check:quick` runs the same steps without the end-to-end tests. `npm run format` fixes the formatting.
 
+CI (`.github/workflows/ci.yml`) runs gitleaks, then `npm run check`, on every push to any branch. If it fails, the run has the Playwright report attached as an artifact.
+
 ## Hooks
 
 - **Pre-commit (lefthook, `lefthook.yml`):** formats the staged files and stages the result, then runs ESLint, ruff check, tsc, ty and gitleaks on what's staged. `npm install` installs it. If it fails, fix the cause; don't skip it with `--no-verify`.
@@ -37,6 +39,6 @@ Run `npm run check` from the repo root before you call any piece of work done, a
 
 - Frontend unit tests: Vitest, in `frontend/src/**/*.test.ts(x)`, with at least 80% coverage of statements, branches, functions and lines. Page tests open the app at an address with `renderApp` (`frontend/src/test/app.tsx`) against a fake backend (`frontend/src/test/fakeApi.ts`).
 - Backend unit tests: pytest, in `backend/tests/`, with at least 80% coverage of lines and branches
-- End-to-end tests: Playwright in the installed Google Chrome, in `e2e/`, one file per acceptance criterion in `docs/spec.md`. They start their own backend and frontend on spare ports with their own database, so nothing else needs to be running, and your data in `data/` is never touched. Each test fails if the browser console shows an error.
+- End-to-end tests: Playwright in the installed Google Chrome, in `e2e/`, one file per acceptance criterion in `docs/spec.md`. They start their own backend and frontend on spare ports with their own database, so nothing else needs to be running, and your data in `data/` is never touched. Each test fails if the browser console shows an error. The HTML report, with a trace of each failed test, goes to `playwright-report/`: open it with `npx playwright show-report playwright-report`.
 
 To run some of the suites: `node scripts/test.mjs web`, `api` or `e2e`, or several at once. Passing tests are necessary but not enough: check changes to screens in a real browser too.

@@ -321,6 +321,8 @@ lefthook.yml            the pre-commit hook
 .claude/
   settings.json         Claude Code permissions and hooks
   hooks/                check-on-stop.mjs and protect-env.mjs
+.github/
+  workflows/ci.yml      CI: gitleaks, then npm run check, on every push
 data/                   accountable.db (gitignored)
 ```
 
@@ -405,7 +407,7 @@ After any change, the frontend refreshes the affected TanStack Query caches: the
 - There are no migrations yet. The schema is created from the metadata. Alembic arrives with the move to Supabase.
 - **Backend tests (pytest):** the stage rules, the funnel, the late and overdue logic, delete unlinking, validation errors, the move endpoint's ordering, and the seed meeting R12.2. At least 80% of lines and branches are covered.
 - **Frontend tests (Vitest + Testing Library):** money and date formatting, the board's instant total updates, form validation messages, table search and sort, and every page, opened at its address against a fake backend in memory (`frontend/src/test/`). At least 80% of statements, branches, functions and lines are covered.
-- **End-to-end tests (Playwright, installed Chrome):** a fresh seeded database for each run, and one test file per acceptance criterion from 1 to 7. Each test also fails if the browser console shows an error.
+- **End-to-end tests (Playwright, installed Chrome):** a fresh seeded database for each run, and one test file per acceptance criterion from 1 to 7. Each test also fails if the browser console shows an error. Playwright writes an HTML report, with a trace of each failed test, to `playwright-report/` (git-ignored).
 
 ### Checks
 
@@ -426,6 +428,8 @@ Hooks run some of these checks sooner:
 
 - **Pre-commit** (lefthook, `lefthook.yml`, installed by `npm install` through the `prepare` script): Prettier and ruff format on the staged files, staging the result, then ESLint and ruff check on the staged files, tsc, ty, and gitleaks on the staged changes (`node scripts/gitleaks.mjs --staged`). No tests, so it stays quick.
 - **Claude Code** (`.claude/settings.json`): when Claude finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failures back to it, once per stop. Before a file edit or shell command, `.claude/hooks/protect-env.mjs` blocks any change to `.env`.
+
+**CI** (GitHub Actions, `.github/workflows/ci.yml`) runs on every push to any branch, in one job named `check` on `ubuntu-latest`. It installs gitleaks 8.30.1, checking its checksum, and runs `node scripts/gitleaks.mjs` first, so a leaked secret fails the run straight away. Then it installs Node 26 and the latest uv (`astral-sh/setup-uv` has no major version tags, so it's pinned to a full release number) and runs `npm ci` and `npm run check`, with the end-to-end tests in the Google Chrome already on GitHub's runner. If the run fails, it uploads `playwright-report/` as an artifact. It uses no secrets, and its token can only read the repo.
 
 typescript-eslint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the frontend installs TypeScript 6 under the `typescript` name (`@typescript/typescript6`) for it, and TypeScript 7 as `@typescript/native` for `tsc`.
 

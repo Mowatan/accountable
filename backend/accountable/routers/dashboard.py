@@ -27,7 +27,10 @@ def dashboard(conn: Conn) -> dict:
         return [
             d
             for d in deals
-            if d["stage"] == stage and d["close_date"] and d["close_date"] >= start and (end is None or d["close_date"] < end)
+            if d["stage"] == stage
+            and d["close_date"]
+            and d["close_date"] >= start
+            and (end is None or d["close_date"] < end)
         ]
 
     by_month = []

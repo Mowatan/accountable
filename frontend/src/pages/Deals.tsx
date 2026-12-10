@@ -35,9 +35,17 @@ const columns = [
     header: "Main contact",
     sortUndefined: "last",
     cell: (c) =>
-      c.row.original.contact_id ? <RecordLink to={`/contacts/${c.row.original.contact_id}`}>{c.getValue()}</RecordLink> : <Muted>None</Muted>,
+      c.row.original.contact_id ? (
+        <RecordLink to={`/contacts/${c.row.original.contact_id}`}>{c.getValue()}</RecordLink>
+      ) : (
+        <Muted>None</Muted>
+      ),
   }),
-  col.accessor((d) => STAGES.findIndex((s) => s.key === d.stage), { id: "stage", header: "Stage", cell: (c) => <StageBadge stage={c.row.original.stage} /> }),
+  col.accessor((d) => STAGES.findIndex((s) => s.key === d.stage), {
+    id: "stage",
+    header: "Stage",
+    cell: (c) => <StageBadge stage={c.row.original.stage} />,
+  }),
   col.accessor("value_cents", { header: "Value", meta: { numeric: true }, cell: (c) => money(c.getValue()) }),
   col.accessor("probability", { header: "Probability", meta: { numeric: true }, cell: (c) => percent(c.getValue()) }),
   col.accessor("expected_cents", {
@@ -82,13 +90,24 @@ export function Deals() {
         <DataTable
           data={deals.data}
           columns={columns}
-          searchText={(d) => [d.name, d.organization_name ?? "No organization", d.contact_name, STAGE[d.stage].label, d.late ? "Late" : null]}
+          searchText={(d) => [
+            d.name,
+            d.organization_name ?? "No organization",
+            d.contact_name,
+            STAGE[d.stage].label,
+            d.late ? "Late" : null,
+          ]}
           query={query}
           onClearSearch={clear}
           onOpen={(d) => navigate(`/deals/${d.id}`)}
           onEdit={setEditing}
           onDelete={(d) =>
-            setDeleting({ name: d.name, impactPath: impactPath.deal(d.id), describe: dealMessage, onConfirm: () => remove.mutateAsync(d.id) })
+            setDeleting({
+              name: d.name,
+              impactPath: impactPath.deal(d.id),
+              describe: dealMessage,
+              onConfirm: () => remove.mutateAsync(d.id),
+            })
           }
           rowName={(d) => d.name}
           noun="deals"

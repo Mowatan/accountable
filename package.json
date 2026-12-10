@@ -11,9 +11,12 @@
     "dev:web": "npm run dev --workspace frontend",
     "seed": "uv run python -m accountable.seed",
     "test": "node scripts/test.mjs",
-    "test:web": "npm run test --workspace frontend",
-    "test:api": "uv run pytest -q",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+    "test:web": "npm run test --workspace frontend -- --coverage",
+    "test:api": "uv run pytest -q --cov --cov-report=term-missing:skip-covered --cov-fail-under=80",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "npm run format --workspace frontend && uv run ruff check --select I --fix backend && uv run ruff format backend"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

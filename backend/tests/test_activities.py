@@ -14,7 +14,9 @@ def test_type_and_description_required(api):
 
 def test_stage_change_type_cannot_be_logged(api):
     contact = api.contact()
-    response = api.client.post("/api/activities", json={"type": "stage_change", "contact_id": contact["id"], "description": "x"})
+    response = api.client.post(
+        "/api/activities", json={"type": "stage_change", "contact_id": contact["id"], "description": "x"}
+    )
     assert errors(response) == {"type": "Choose one of the options"}
 
 
@@ -29,7 +31,11 @@ def test_logged_on_a_deal_with_its_contact(api):
     contact = api.contact(organization_id=org["id"])
     deal = api.deal(org["id"], contact_id=contact["id"])
     activity = api.activity(deal_id=deal["id"], contact_id=contact["id"], type="email")
-    assert (activity["deal_name"], activity["contact_name"], activity["organization_name"]) == ("Renewal", "Jo Park", "Acme Corp")
+    assert (activity["deal_name"], activity["contact_name"], activity["organization_name"]) == (
+        "Renewal",
+        "Jo Park",
+        "Acme Corp",
+    )
     assert activity["subject_name"] == "Renewal"
 
 

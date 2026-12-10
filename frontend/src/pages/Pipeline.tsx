@@ -64,7 +64,17 @@ export function Pipeline() {
   );
 }
 
-function Tile({ label, children, alert = false, testId }: { label: string; children: React.ReactNode; alert?: boolean; testId: string }) {
+function Tile({
+  label,
+  children,
+  alert = false,
+  testId,
+}: {
+  label: string;
+  children: React.ReactNode;
+  alert?: boolean;
+  testId: string;
+}) {
   return (
     <div className="rounded-[14px] bg-panel px-[18px] py-3 shadow-panel">
       <div className="text-xs text-ink-muted">{label}</div>

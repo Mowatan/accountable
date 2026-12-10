@@ -52,7 +52,8 @@ def _website(value: str | None) -> str | None:
 
 
 class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # Request bodies are read-only once parsed.
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
 
 # ---------- organizations ----------

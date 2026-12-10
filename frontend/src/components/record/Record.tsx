@@ -10,7 +10,15 @@ export function useIdParam(): number {
 }
 
 /** Shows the page once the record has loaded, "not found" for a missing one, or a plain error. */
-export function Loaded<T>({ query, what, children }: { query: UseQueryResult<T>; what: string; children: (data: T) => ReactNode }) {
+export function Loaded<T>({
+  query,
+  what,
+  children,
+}: {
+  query: UseQueryResult<T>;
+  what: string;
+  children: (data: T) => ReactNode;
+}) {
   if (query.data) return <>{children(query.data)}</>;
   if (query.isError) {
     if ((query.error as ApiError).status === 404) return <NotFound what={what} />;
@@ -96,7 +104,10 @@ export function LinkedList<T>({
     <ul className="flex flex-col gap-2">
       {items.map((item, i) => (
         <li key={i}>
-          <Link to={to(item)} className="flex items-center justify-between gap-3 rounded-xl bg-page px-3.5 py-3 transition hover:bg-line">
+          <Link
+            to={to(item)}
+            className="flex items-center justify-between gap-3 rounded-xl bg-page px-3.5 py-3 transition hover:bg-line"
+          >
             <div className="min-w-0">
               <div className="truncate font-medium">{title(item)}</div>
               {detail && <div className="mt-0.5 truncate text-xs text-ink-muted">{detail(item)}</div>}

@@ -107,7 +107,14 @@ class TestWinRate:
 class TestGreeting:
     @pytest.mark.parametrize(
         ("hour", "salutation"),
-        [(5, "Good morning."), (11, "Good morning."), (12, "Good afternoon."), (17, "Good afternoon."), (18, "Good evening."), (23, "Good evening.")],
+        [
+            (5, "Good morning."),
+            (11, "Good morning."),
+            (12, "Good afternoon."),
+            (17, "Good afternoon."),
+            (18, "Good evening."),
+            (23, "Good evening."),
+        ],
     )
     def test_salutation_by_hour(self, hour, salutation):
         assert rules.greeting(datetime(2026, 12, 7, hour, 0), 0)["salutation"] == salutation

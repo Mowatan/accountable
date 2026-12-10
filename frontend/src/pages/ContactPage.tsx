@@ -17,7 +17,11 @@ import { money } from "../lib/format";
 export function ContactPage() {
   const id = useIdParam();
   const contact = useContact(id);
-  return <Loaded query={contact} what="Contact">{(c) => <ContactView contact={c} />}</Loaded>;
+  return (
+    <Loaded query={contact} what="Contact">
+      {(c) => <ContactView contact={c} />}
+    </Loaded>
+  );
 }
 
 function ContactView({ contact }: { contact: ContactDetail }) {

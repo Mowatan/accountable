@@ -24,7 +24,11 @@ function deal(id: number, name: string, value_cents: number): Deal {
   };
 }
 
-const deals = [deal(1, "Patient portal", 1_000_000), deal(2, "Portal upgrade", 2_000_000), deal(3, "Training", 4_000_000)];
+const deals = [
+  deal(1, "Patient portal", 1_000_000),
+  deal(2, "Portal upgrade", 2_000_000),
+  deal(3, "Training", 4_000_000),
+];
 
 function show(query: string) {
   renderWithApp(

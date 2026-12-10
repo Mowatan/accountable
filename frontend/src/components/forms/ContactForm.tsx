@@ -6,8 +6,29 @@ import type { Contact } from "../../api/types";
 import { STATUSES } from "../../lib/stages";
 import { contactSchema, idOrNull, textOrNull, type ContactForm as Values } from "../../lib/validation";
 import { FormActions, FormDialog } from "../dialogs/FormDialog";
-import { Field, Input, Select } from "./Field";
+import { byName, Field, Input, LoadedSelect, Select } from "./Field";
 import { showServerErrors } from "./serverErrors";
+
+function defaultsFor(contact: Contact | undefined, organizationId: number | undefined): Values {
+  if (!contact) {
+    return {
+      name: "",
+      email: "",
+      phone: "",
+      job_title: "",
+      organization_id: String(organizationId ?? ""),
+      status: "lead",
+    };
+  }
+  return {
+    name: contact.name,
+    email: contact.email ?? "",
+    phone: contact.phone ?? "",
+    job_title: contact.job_title ?? "",
+    organization_id: String(contact.organization_id ?? organizationId ?? ""),
+    status: contact.status,
+  };
+}
 
 export function ContactForm({
   contact,
@@ -30,14 +51,7 @@ export function ContactForm({
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: contact?.name ?? "",
-      email: contact?.email ?? "",
-      phone: contact?.phone ?? "",
-      job_title: contact?.job_title ?? "",
-      organization_id: String(contact?.organization_id ?? organizationId ?? ""),
-      status: contact?.status ?? "lead",
-    },
+    defaultValues: defaultsFor(contact, organizationId),
   });
 
   const submit = handleSubmit(async (v) => {
@@ -65,7 +79,7 @@ export function ContactForm({
     <FormDialog open onClose={onClose} title={contact ? "Edit contact" : "Add contact"} dirty={isDirty}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field label="Name" error={errors.name?.message}>
-          {(a) => <Input {...a} {...register("name")} autoFocus placeholder="Jo Park" />}
+          {(a) => <Input {...a} {...register("name")} data-autofocus placeholder="Jo Park" />}
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Email" error={errors.email?.message}>
@@ -79,26 +93,16 @@ export function ContactForm({
           {(a) => <Input {...a} {...register("job_title")} />}
         </Field>
         <Field label="Organization" error={errors.organization_id?.message}>
-          {(a) =>
-            // Rendered once the options exist, so the select can show the chosen one.
-            orgs.data ? (
-              <Select {...a} {...register("organization_id")}>
-                <option value="">No organization</option>
-                {orgs.data
-                  .slice()
-                  .sort((x, y) => x.name.localeCompare(y.name))
-                  .map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.name}
-                    </option>
-                  ))}
-              </Select>
-            ) : (
-              <Select {...a} disabled>
-                <option>Loading…</option>
-              </Select>
-            )
-          }
+          {(a) => (
+            <LoadedSelect {...a} {...register("organization_id")} loaded={Boolean(orgs.data)}>
+              <option value="">No organization</option>
+              {byName(orgs.data).map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </LoadedSelect>
+          )}
         </Field>
         <Field label="Status" error={errors.status?.message}>
           {(a) => (

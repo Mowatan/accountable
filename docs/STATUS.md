@@ -9,6 +9,7 @@ You need, installed once:
 - Node.js 24 or later
 - `uv` (https://docs.astral.sh/uv/). It installs Python 3.12 and the backend packages by itself.
 - Google Chrome, only to run the end-to-end tests
+- gitleaks, only for `npm run check`: `brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows
 
 The first time, from the repo root:
 
@@ -28,7 +29,8 @@ Then open http://localhost:5173. The app starts on the dashboard, filled with sa
 Other commands:
 
 - `npm run seed` replaces all data with fresh sample data. It works while the app is running; refresh the page afterwards.
-- `npm test` runs the frontend, backend and end-to-end tests. They use their own database file (`e2e/.data/`), never `data/accountable.db`, and work while `npm run dev` is running.
+- `npm test` runs the frontend, backend and end-to-end tests, and fails if the unit tests cover less than 80%. They use their own database file (`e2e/.data/`), never `data/accountable.db`, and work while `npm run dev` is running.
+- `npm run check` runs every code check, then `npm test`: formatting, lint and complexity, types, and secrets. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
 
 Your data lives in `data/accountable.db`.
 
@@ -55,13 +57,21 @@ Your data lives in `data/accountable.db`.
 - `npm test` hardened (2026-12-08): it now runs all three suites even when one fails, prints a PASS or FAIL summary and exits non-zero on any failure (`scripts/test.mjs`). It also stops test servers that an interrupted run left behind. `AGENTS.md` says to run it before calling work done.
 - Docs reorganized for future changes (2026-12-08): `docs/spec.md` now describes the whole product as it stands, with the problem statement, the acceptance criteria and the build decisions below folded in. Each change gets its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`. No code changed.
 - Standards linked (2026-12-10): `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks each change against it. The checks it lists, such as `npm run check`, aren't built yet.
+- `npm run check` added (2026-12-10), with `npm run check:quick` and `npm run format` (R1.7, and Checks in `docs/spec.md`). Everything it found is fixed, without loosening any rule:
+  - Formatting: Prettier and ruff format reformatted the code, at 120 characters a line. `.gitattributes` keeps LF line endings in every checkout, so a Windows clone passes the formatting check.
+  - Complexity: `seed()` is split into one function per kind of record (the sample data comes out byte for byte the same), and the three bigger forms get their defaults from a function and share a `LoadedSelect`.
+  - Types: request models are read-only once parsed, and inserts return their new id with `RETURNING`.
+  - Accessibility: dialogs move focus with Radix's `onOpenAutoFocus` instead of `autoFocus`. A deal card's drag handle is now a button inside its list item, and Enter opens the deal, as a click does. The funnel's stages are buttons, so their figures show on keyboard focus. The table's Edit and Delete buttons stop their own click, instead of a wrapper that only listened for clicks.
+  - The board's drop no longer resets state from an effect.
+  - Coverage: frontend unit tests went from 34% to 97% of statements (147 tests), with every page opened at its address against a fake backend. Backend coverage is 97% of lines and branches.
+  - Two bugs the new tests found: changing a deal's stage in its form and back again kept the in-between stage's probability and saved it, and the board's animated figures could count backwards for a frame. Both are fixed, with tests.
 
 ## Tests
 
-251 tests, all passing on 2026-12-08:
+315 tests, all passing on 2026-12-10, and `npm run check` passes:
 
-- Backend, pytest: 135 (`backend/tests/`)
-- Frontend, Vitest: 83 (`frontend/src/**/*.test.ts(x)`)
+- Backend, pytest: 135 (`backend/tests/`), 97% coverage
+- Frontend, Vitest: 147 (`frontend/src/**/*.test.ts(x)`), 97% coverage
 - End-to-end, Playwright in Chrome: 33 (`e2e/`), one file per success criterion from 1 to 7. Each test fails if the browser console shows an error. The SC7 test saves full-page screenshots of every screen to `test-results/screens/` for checking by eye.
 
 ## Success criterion 8: still to do by hand
@@ -85,6 +95,8 @@ These differed from, or added to, the spec as first written. Each one is small, 
 
 - **Brand color pairs below 4.5:1 contrast for small text.** White on Cerulean (the Negotiation pill, 3.96:1), white on Raspberry (Late badges, 3.62:1) and white on the Won green (3.15:1). The brand and the spec set these pairs. They pass the 3:1 level for large text. Changing them is a brand decision.
 - **A deal moved back from Won or Lost shows as late,** because it keeps its close date (Concern 5, as agreed).
+- **One `eslint-disable` comment** stays, from before the checks, in `frontend/src/components/table/DataTable.tsx`. Adding `numeric` to TanStack Table's `ColumnMeta` has to repeat its type parameters, which typescript-eslint reports as unused. Replacing the `meta.numeric` flag with a list of numeric columns passed to the table would remove it.
+- **ESLint shows one warning:** React Hooks' rules say TanStack Table's `useReactTable` can't be memoized by the React Compiler. The app doesn't use the compiler, and warnings don't fail the check.
 
 ## Later
 

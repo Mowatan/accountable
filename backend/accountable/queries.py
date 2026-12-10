@@ -177,4 +177,3 @@ def get_organization(conn: Connection, org_id: int) -> dict:
     if row is None:
         raise not_found("Organization")
     return row._asdict()
-

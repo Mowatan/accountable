@@ -37,7 +37,12 @@ export function OrganizationForm({
     try {
       const saved = await save.mutateAsync({
         id: organization?.id,
-        body: { name: v.name.trim(), website: textOrNull(withScheme(v.website)), industry: textOrNull(v.industry), notes: textOrNull(v.notes) },
+        body: {
+          name: v.name.trim(),
+          website: textOrNull(withScheme(v.website)),
+          industry: textOrNull(v.industry),
+          notes: textOrNull(v.notes),
+        },
       });
       toast.success(organization ? `Saved ${saved.name}` : `Added ${saved.name}`);
       onClose();
@@ -51,7 +56,7 @@ export function OrganizationForm({
     <FormDialog open onClose={onClose} title={organization ? "Edit organization" : "Add organization"} dirty={isDirty}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field label="Name" error={errors.name?.message}>
-          {(a) => <Input {...a} {...register("name")} autoFocus placeholder="Acme Corp" />}
+          {(a) => <Input {...a} {...register("name")} data-autofocus placeholder="Acme Corp" />}
         </Field>
         <Field label="Website" error={errors.website?.message}>
           {(a) => <Input {...a} {...register("website")} placeholder="www.company.com" />}

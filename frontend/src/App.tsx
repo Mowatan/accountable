@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router-dom";
 import { AppShell } from "./components/shell/AppShell";
 import { SearchProvider } from "./components/shell/search";
 import { ContactPage } from "./pages/ContactPage";
@@ -18,7 +18,8 @@ const queryClient = new QueryClient({
   },
 });
 
-const router = createBrowserRouter([
+/** Every page, inside the app shell. Exported so tests can open any page at its address. */
+export const routes: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
@@ -33,7 +34,9 @@ const router = createBrowserRouter([
       { path: "*", element: <NotFound /> },
     ],
   },
-]);
+];
+
+const router = createBrowserRouter(routes);
 
 export function App() {
   return (

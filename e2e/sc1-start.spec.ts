@@ -28,7 +28,7 @@ test("opens on the dashboard with sample data on every screen, all from this com
   await expect(page.getByRole("row")).toHaveCount(31);
 
   await page.getByRole("link", { name: "Pipeline" }).click();
-  await expect(page.locator("li[role=button]")).toHaveCount(30);
+  await expect(page.locator("li [role=button]")).toHaveCount(30);
 
   expect(outside, "requests that left this computer").toEqual([]);
 });

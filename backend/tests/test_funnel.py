@@ -25,7 +25,9 @@ def test_lost_never_counts_as_later_than_won():
 
 
 def test_a_deal_moved_back_keeps_the_furthest_stage_it_reached():
-    deal = FunnelDeal(value_cents=200, stage="qualified", history=[("qualified", "negotiation"), ("negotiation", "qualified")])
+    deal = FunnelDeal(
+        value_cents=200, stage="qualified", history=[("qualified", "negotiation"), ("negotiation", "qualified")]
+    )
     assert values(funnel([deal]))["negotiation"] == 200
 
 

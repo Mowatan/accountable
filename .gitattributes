@@ -1,0 +1,2 @@
+# Line endings: LF in every checkout, so the formatting checks agree on every computer.
+* text=auto eol=lf

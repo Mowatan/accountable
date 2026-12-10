@@ -28,14 +28,18 @@ export const keys = {
 
 // ---------- reads ----------
 
-export const useOrganizations = () => useQuery({ queryKey: keys.organizations, queryFn: () => api.get<Organization[]>("/organizations") });
+export const useOrganizations = () =>
+  useQuery({ queryKey: keys.organizations, queryFn: () => api.get<Organization[]>("/organizations") });
 export const useOrganization = (id: number) =>
   useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
 export const useContacts = () => useQuery({ queryKey: keys.contacts, queryFn: () => api.get<Contact[]>("/contacts") });
-export const useContact = (id: number) => useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
+export const useContact = (id: number) =>
+  useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
 export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => api.get<Deal[]>("/deals") });
-export const useDeal = (id: number) => useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
-export const useDashboard = () => useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>("/dashboard") });
+export const useDeal = (id: number) =>
+  useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
+export const useDashboard = () =>
+  useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>("/dashboard") });
 
 export const impactPath = {
   organization: (id: number) => `/organizations/${id}/delete-impact`,
@@ -52,7 +56,10 @@ export const useImpact = <T extends Impact>(path: string | null) =>
  * Any change can touch figures on several screens (a deal's stage moves the dashboard, an organization's
  * name shows on its deals), so every write refreshes every cached read. The data is small, so this is cheap.
  */
-function useWrite<TArgs, TResult>(fn: (args: TArgs) => Promise<TResult>, deletes?: "organizations" | "contacts" | "deals") {
+function useWrite<TArgs, TResult>(
+  fn: (args: TArgs) => Promise<TResult>,
+  deletes?: "organizations" | "contacts" | "deals",
+) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: fn,
@@ -70,7 +77,8 @@ export const useSaveOrganization = () =>
   useWrite(({ id, body }: { id?: number; body: Payload }) =>
     id ? api.patch<Organization>(`/organizations/${id}`, body) : api.post<Organization>("/organizations", body),
   );
-export const useDeleteOrganization = () => useWrite((id: number) => api.delete(`/organizations/${id}`), "organizations");
+export const useDeleteOrganization = () =>
+  useWrite((id: number) => api.delete(`/organizations/${id}`), "organizations");
 
 export const useSaveContact = () =>
   useWrite(({ id, body }: { id?: number; body: Payload }) =>
@@ -79,7 +87,9 @@ export const useSaveContact = () =>
 export const useDeleteContact = () => useWrite((id: number) => api.delete(`/contacts/${id}`), "contacts");
 
 export const useSaveDeal = () =>
-  useWrite(({ id, body }: { id?: number; body: Payload }) => (id ? api.patch<Deal>(`/deals/${id}`, body) : api.post<Deal>("/deals", body)));
+  useWrite(({ id, body }: { id?: number; body: Payload }) =>
+    id ? api.patch<Deal>(`/deals/${id}`, body) : api.post<Deal>("/deals", body),
+  );
 /** Change a deal's stage from its page, like dropping it at the top of the new column. */
 export const useChangeStage = () =>
   useWrite(({ id, stage }: { id: number; stage: Stage }) => api.post<Deal[]>(`/deals/${id}/move`, { stage, index: 0 }));
@@ -108,7 +118,9 @@ export function useMoveDeal(todayIso: string) {
     },
     onSuccess: (deals) => {
       client.setQueryData(keys.deals, deals);
-      void client.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "impact" && !(q.queryKey.length === 1 && q.queryKey[0] === "deals") });
+      void client.invalidateQueries({
+        predicate: (q) => q.queryKey[0] !== "impact" && !(q.queryKey.length === 1 && q.queryKey[0] === "deals"),
+      });
     },
   });
 }

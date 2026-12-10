@@ -15,7 +15,9 @@ const SearchContext = createContext<SearchState | null>(null);
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [placeholder, setPlaceholder] = useState<string | null>(null);
-  return <SearchContext.Provider value={{ query, setQuery, placeholder, setPlaceholder }}>{children}</SearchContext.Provider>;
+  return (
+    <SearchContext.Provider value={{ query, setQuery, placeholder, setPlaceholder }}>{children}</SearchContext.Provider>
+  );
 }
 
 export function useSearchState(): SearchState {

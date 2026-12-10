@@ -14,7 +14,7 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Deal, Stage } from "../../api/types";
 import { column, columnFigures, matchesSearch } from "../../lib/board";
 import { STAGE, STAGES } from "../../lib/stages";
@@ -24,7 +24,14 @@ import { CardBody } from "./DealCard";
 type Layout = Record<Stage, number[]>;
 
 function layoutOf(deals: Deal[], query: string): Layout {
-  return Object.fromEntries(STAGES.map((s) => [s.key, column(deals, s.key).filter((d) => matchesSearch(d, query)).map((d) => d.id)])) as Layout;
+  return Object.fromEntries(
+    STAGES.map((s) => [
+      s.key,
+      column(deals, s.key)
+        .filter((d) => matchesSearch(d, query))
+        .map((d) => d.id),
+    ]),
+  ) as Layout;
 }
 
 function stageOf(layout: Layout, id: UniqueIdentifier): Stage | undefined {
@@ -69,11 +76,16 @@ const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
     });
   if (!targets.length) return undefined;
   const xOf = (t: (typeof targets)[number]) => t.rect.left + t.rect.width / 2;
-  const nearestX = targets.reduce((best, t) => (Math.abs(xOf(t) - centre) < Math.abs(best - centre) ? xOf(t) : best), xOf(targets[0]));
+  const nearestX = targets.reduce(
+    (best, t) => (Math.abs(xOf(t) - centre) < Math.abs(best - centre) ? xOf(t) : best),
+    xOf(targets[0]),
+  );
   const inColumn = targets.filter((t) => Math.abs(xOf(t) - nearestX) < 20);
   const cards = inColumn.filter((t) => !t.id.startsWith("column:"));
   const pool = cards.length ? cards : inColumn;
-  const target = pool.reduce((best, t) => (Math.abs(t.rect.top - collisionRect.top) < Math.abs(best.rect.top - collisionRect.top) ? t : best));
+  const target = pool.reduce((best, t) =>
+    Math.abs(t.rect.top - collisionRect.top) < Math.abs(best.rect.top - collisionRect.top) ? t : best,
+  );
   return { x: target.rect.left, y: target.rect.top };
 };
 
@@ -95,10 +107,9 @@ export function Board({
   );
   const [dragging, setDragging] = useState<{ id: number; layout: Layout } | null>(null);
   // Holds the dropped layout until the deals update, so the card doesn't jump back for a frame.
-  const [dropped, setDropped] = useState<Layout | null>(null);
-  useEffect(() => setDropped(null), [deals]);
+  const [dropped, setDropped] = useState<{ layout: Layout; deals: Deal[] } | null>(null);
   const settled = useMemo(() => layoutOf(deals, query), [deals, query]);
-  const layout = dragging?.layout ?? dropped ?? settled;
+  const layout = dragging?.layout ?? (dropped?.deals === deals ? dropped.layout : null) ?? settled;
   const byId = useMemo(() => new Map(deals.map((d) => [d.id, d])), [deals]);
   const active = dragging ? byId.get(dragging.id) : undefined;
 
@@ -139,7 +150,7 @@ export function Board({
     const index = fullIndex(deals, stage, order, id);
     const unchanged = deal.stage === stage && column(deals, stage).findIndex((d) => d.id === id) === index;
     if (!unchanged) {
-      setDropped({ ...current.layout, [stage]: order });
+      setDropped({ layout: { ...current.layout, [stage]: order }, deals });
       onMove(id, stage, index);
     }
   };
@@ -153,7 +164,8 @@ export function Board({
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
     onDragOver: ({ active, over }) => `${name(active.id)} is over ${where(over?.id)}.`,
-    onDragEnd: ({ active, over }) => (over ? `${name(active.id)} dropped in ${where(over.id)}.` : `${name(active.id)} put back.`),
+    onDragEnd: ({ active, over }) =>
+      over ? `${name(active.id)} dropped in ${where(over.id)}.` : `${name(active.id)} put back.`,
     onDragCancel: ({ active }) => `Cancelled. ${name(active.id)} is back where it was.`,
   };
 
@@ -167,7 +179,10 @@ export function Board({
       onDragCancel={() => setDragging(null)}
       accessibility={{
         announcements,
-        screenReaderInstructions: { draggable: "Press space to pick up a deal. Use the arrow keys to move it, space to drop it, or escape to cancel." },
+        screenReaderInstructions: {
+          draggable:
+            "Press space to pick up a deal. Use the arrow keys to move it, space to drop it, or escape to cancel.",
+        },
       }}
     >
       <div className="overflow-x-auto pb-2">
@@ -184,7 +199,9 @@ export function Board({
           ))}
         </div>
       </div>
-      <DragOverlay dropAnimation={{ duration: 180, easing: "ease-out" }}>{active ? <CardBody deal={active} lifted /> : null}</DragOverlay>
+      <DragOverlay dropAnimation={{ duration: 180, easing: "ease-out" }}>
+        {active ? <CardBody deal={active} lifted /> : null}
+      </DragOverlay>
     </DndContext>
   );
 }

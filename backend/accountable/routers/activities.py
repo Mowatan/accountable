@@ -40,7 +40,7 @@ def create_activity(body: ActivityCreate, conn: Conn) -> dict:
     values["occurred_at"] = values["occurred_at"] or clock.now()
     values["done"] = bool(values["done"])
     values["subject_name"] = _subject_name(conn, values)
-    new_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+    new_id = conn.execute(insert(activities).values(**values).returning(activities.c.id)).scalar_one()
     return q.get_activity(conn, new_id)
 
 

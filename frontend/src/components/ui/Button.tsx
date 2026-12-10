@@ -10,21 +10,22 @@ const VARIANTS: Record<Variant, string> = {
   outline: "bg-transparent text-ink-muted shadow-[inset_0_0_0_1.5px_var(--line)] hover:bg-wash hover:text-ink",
 };
 
-export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; icon?: ReactNode }>(
-  function Button({ variant = "primary", icon, className = "", children, type = "button", ...props }, ref) {
-    return (
-      <button
-        ref={ref}
-        type={type}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
-        {...props}
-      >
-        {icon}
-        {children}
-      </button>
-    );
-  },
-);
+export const Button = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; icon?: ReactNode }
+>(function Button({ variant = "primary", icon, className = "", children, type = "button", ...props }, ref) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      {...props}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+});
 
 /** A small icon-only button with a tooltip that says what it does. */
 export function IconButton({

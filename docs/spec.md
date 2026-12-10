@@ -52,7 +52,7 @@ Settled questions that the requirements below rely on. They're numbered so the r
 4. **Activities left behind by a delete.** Every activity stores a copy of its deal's or contact's name when it's written, so an orphaned entry still reads "Acme renewal (deleted): Moved from Proposal to Negotiation". An orphaned follow-up that isn't done stays in the dashboard's follow-up list, where it can be marked done or deleted.
 5. **Moving a won or lost deal back to an open stage.** Its close date stays as the day it closed, so the deal immediately shows as late. That's true, since the deal is past its date. The deal's page shows the late flag next to the close date so it's clear what to edit.
 6. **The sales funnel uses history.** How much value reaches each stage depends on which stages a deal has passed through, which its current stage doesn't say. A deal counts at every stage up to the furthest one it ever reached, worked out from its current stage and its stage-change entries. Counting this way, a later stage never shows more value than an earlier one, even when a deal skipped a stage. The sample data includes stage-change history for every deal past New.
-7. **First-time setup.** Node.js, `uv` and Google Chrome (for the tests) must already be installed. The first run takes two commands (`npm install`, then `npm run dev`), and every run after takes one. `uv` installs Python 3.12 and the backend packages by itself on first run. `docs/STATUS.md` lists the prerequisites and the commands.
+7. **First-time setup.** Node.js, `uv`, Google Chrome (for the tests) and gitleaks (for `npm run check`) must already be installed. The first run takes two commands (`npm install`, then `npm run dev`), and every run after takes one. `uv` installs Python 3.12 and the backend packages by itself on first run. `docs/STATUS.md` lists the prerequisites and the commands.
 8. **Editing a deal's stage and probability at the same time.** What was typed wins. The stage's usual probability is only applied when the stage changes and the probability doesn't.
 9. **A contact's timeline** shows the activities logged on the contact, plus activities logged on deals where they're the main contact. Each deal entry is labelled with the deal's name.
 10. **The deal's main contact** doesn't have to belong to the deal's organization. The contact picker lists the chosen organization's contacts first, then everyone else, and doesn't block a mismatch.
@@ -71,10 +71,11 @@ Numbered so plans, tests and reviews can refer to them.
 
 - **R1.1** `npm run dev` starts the backend and the frontend together and prints the address to open. Opening it lands on the dashboard.
 - **R1.2** `npm run seed` replaces all data with fresh sample data and says it has done so.
-- **R1.3** `npm test` runs the frontend, backend and end-to-end tests and fails if any test fails. The tests use their own database file and never touch the real one.
+- **R1.3** `npm test` runs the frontend, backend and end-to-end tests and fails if any test fails, or if the frontend's or the backend's unit test coverage is under 80%. The tests use their own database file and never touch the real one.
 - **R1.4** The app works with no internet connection, including fonts and icons.
 - **R1.5** All data lives in one SQLite file. Every change is saved straight away and is still there after a browser refresh and after a restart.
 - **R1.6** The commands work the same on Mac, Linux and Windows.
+- **R1.7** `npm run check` runs every code check and fails if any of them fails: Prettier, ESLint and tsc for the frontend, ruff format, ruff check and ty for the backend, gitleaks across the repo, then `npm test`. `npm run check:quick` runs the same checks without the end-to-end tests, and `npm run format` fixes the formatting. See [Checks](#checks).
 
 ### R2. Layout and navigation
 
@@ -98,7 +99,7 @@ Numbered so plans, tests and reviews can refer to them.
 
 ### R4. Forms and validation
 
-- **R4.1** Forms open in a dialog over the page and are used both to add and to edit.
+- **R4.1** Forms open in a dialog over the page and are used both to add and to edit. Opening one puts the cursor in its first field, or in the description for an activity.
 - **R4.2** Required: the name of an organization, a contact and a deal, and the organization of a deal being added or edited. Also an activity's type, description and date, and its contact or deal (at least one).
 - **R4.3** Emails must look like emails. A website must look like a web address, with `https://` added if it's left off. A value must be zero or more, and an empty value means US$0. A probability must be a whole number from 0 to 100.
 - **R4.4** Errors show under the field in plain words, such as "Enter an email like name@company.com". The form can't be saved until they're fixed. The backend runs the same checks and its errors show the same way.
@@ -136,8 +137,8 @@ Numbered so plans, tests and reviews can refer to them.
 ### R9. Pipeline
 
 - **R9.1** Six columns in stage order: New, Qualified, Proposal, Negotiation, Won and Lost.
-- **R9.2** Each card shows the deal's name and organization. Beside them is a probability ring in the stage color, with the percentage in the middle. Below are the value and the close date with a calendar icon, with the year when it isn't this year. A late deal also shows "Late · was due 4 Dec". Clicking a card opens the deal.
-- **R9.3** Cards can be dragged to any position in any column, with the mouse or the keyboard. A card stays exactly where it's dropped, after a refresh and after a restart.
+- **R9.2** Each card shows the deal's name and organization. Beside them is a probability ring in the stage color, with the percentage in the middle. Below are the value and the close date with a calendar icon, with the year when it isn't this year. A late deal also shows "Late · was due 4 Dec". Clicking a card, or pressing Enter on it, opens the deal.
+- **R9.3** Cards can be dragged to any position in any column, with the mouse or the keyboard (Space to pick up, the arrow keys to move, Space to drop, Escape to cancel). A card stays exactly where it's dropped, after a refresh and after a restart.
 - **R9.4** Dropping a card in another column changes the deal's stage. That applies R8.2 to R8.4, so the probability changes, Won and Lost set the close date, and a stage-change entry is written.
 - **R9.5** Three figure tiles at the top right of the page show the open pipeline value, the expected revenue of open deals, and how many deals are running late. Each column header shows its deal count, and under it the column's total value, plus its expected revenue for the four open stages. All of these update the moment a card is dropped, before the server replies. If the server rejects the move, the card goes back and an error message appears.
 - **R9.6** Each column ends with a "New deal" button, after its last card, that opens the deal form with that stage already chosen. An "Add deal" button beside the figure tiles opens it at New.
@@ -167,7 +168,7 @@ Every figure is worked out from the current data each time the dashboard loads, 
 - **R11.5** **Sales funnel** as vertical bars, New through Won. Each bar shows the value that reached that stage, with the share kept from the stage before it underneath, such as "78% kept" (Decision 6).
 - **R11.6** **Follow-ups**: overdue ones first, oldest first, each with a Raspberry date tile. Then upcoming ones in the next 7 days, with white date tiles. Each shows what it's about, the organization, and a checkbox that marks it done. The panel shows up to 5 and scrolls for more.
 - **R11.7** **Recent activity**: the 6 newest activities and stage changes, as cards in a 3 × 2 grid. Each card shows the type with its icon, when it happened, the text, and a link to the record.
-- Hovering on any chart shows exact figures. Clicking a stage in the donut opens the Pipeline page.
+- Hovering on any chart shows exact figures, and so does focusing a funnel stage with the keyboard. Clicking a stage in the donut opens the Pipeline page.
 
 ### R12. Sample data
 
@@ -310,7 +311,12 @@ frontend/
     styles/             tokens.css, global styles
   tests/ or *.test.tsx  Vitest
 e2e/                    Playwright tests and config
-scripts/test.mjs        runs the test suites and prints a summary
+scripts/
+  test.mjs              runs the test suites and prints a summary
+  check.mjs             runs every check and prints a summary
+  gitleaks.mjs          scans every branch and the files on disk for secrets
+  steps.mjs             runs a list of steps and prints PASS or FAIL for each
+.gitattributes          LF line endings in every checkout
 data/                   accountable.db (gitignored)
 ```
 
@@ -393,9 +399,26 @@ After any change, the frontend refreshes the affected TanStack Query caches: the
 - On startup, the backend creates the tables if they're missing. If the database has no organizations, it seeds it.
 - `npm run seed` runs `uv run python -m accountable.seed`, which drops and recreates every table, then seeds. If the app is running, it picks up the new data on the next page load.
 - There are no migrations yet. The schema is created from the metadata. Alembic arrives with the move to Supabase.
-- **Backend tests (pytest):** the stage rules, the funnel, the late and overdue logic, delete unlinking, validation errors, the move endpoint's ordering, and the seed meeting R12.2.
-- **Frontend tests (Vitest + Testing Library):** money and date formatting, the board's instant total updates, form validation messages, and table search and sort.
+- **Backend tests (pytest):** the stage rules, the funnel, the late and overdue logic, delete unlinking, validation errors, the move endpoint's ordering, and the seed meeting R12.2. At least 80% of lines and branches are covered.
+- **Frontend tests (Vitest + Testing Library):** money and date formatting, the board's instant total updates, form validation messages, table search and sort, and every page, opened at its address against a fake backend in memory (`frontend/src/test/`). At least 80% of statements, branches, functions and lines are covered.
 - **End-to-end tests (Playwright, installed Chrome):** a fresh seeded database for each run, and one test file per acceptance criterion from 1 to 7. Each test also fails if the browser console shows an error.
+
+### Checks
+
+`npm run check` (`scripts/check.mjs`) runs each check in turn, even when an earlier one fails, then prints PASS or FAIL for each:
+
+| Check | Tool and settings |
+|---|---|
+| Frontend formatting | Prettier, 120 characters a line (`frontend/.prettierrc.json`) |
+| Frontend lint | ESLint 10 (`frontend/eslint.config.js`): the recommended JavaScript, TypeScript (typescript-eslint), React Hooks and accessibility (`eslint-plugin-jsx-a11y-x`, the eslint-community fork of jsx-a11y that supports ESLint 10) rules, and `complexity` at most 15 |
+| Frontend types | tsc, from TypeScript 7 |
+| Backend formatting | ruff format, 120 characters a line |
+| Backend lint | ruff check: ruff's default rules, plus C901 with a complexity of at most 15 (`pyproject.toml`) |
+| Backend types | ty |
+| Secrets | gitleaks (`scripts/gitleaks.mjs`): every commit on every branch, then the files on disk except what git ignores, so the git-ignored `.env` can hold local keys |
+| Tests | `npm test`, with Vitest's v8 coverage and pytest-cov each failing under 80% |
+
+typescript-eslint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the frontend installs TypeScript 6 under the `typescript` name (`@typescript/typescript6`) for it, and TypeScript 7 as `@typescript/native` for `tsc`.
 
 ### Room to grow
 

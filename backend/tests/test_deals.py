@@ -25,8 +25,12 @@ def test_value_and_probability_checks(api):
         assert errors(api.client.post("/api/deals", json={**body, "probability": bad})) == {
             "probability": "Enter a whole number from 0 to 100"
         }
-    assert errors(api.client.post("/api/deals", json={**body, "probability": 12.5})) == {"probability": "Enter a whole number"}
-    assert errors(api.client.post("/api/deals", json={**body, "stage": "maybe"})) == {"stage": "Choose one of the options"}
+    assert errors(api.client.post("/api/deals", json={**body, "probability": 12.5})) == {
+        "probability": "Enter a whole number"
+    }
+    assert errors(api.client.post("/api/deals", json={**body, "stage": "maybe"})) == {
+        "stage": "Choose one of the options"
+    }
 
 
 def test_a_new_deal_starts_at_its_stages_probability_at_the_top(api):

@@ -14,15 +14,66 @@ export interface StageInfo {
 }
 
 export const STAGES: StageInfo[] = [
-  { key: "new", label: "New", probability: 10, open: true, color: "var(--primary)", text: "var(--primary-text)", onColor: "var(--ink)" },
-  { key: "qualified", label: "Qualified", probability: 25, open: true, color: "var(--secondary)", text: "var(--secondary-text)", onColor: "var(--ink)" },
-  { key: "proposal", label: "Proposal", probability: 50, open: true, color: "var(--tertiary)", text: "var(--tertiary-text)", onColor: "var(--ink)" },
-  { key: "negotiation", label: "Negotiation", probability: 75, open: true, color: "var(--info)", text: "var(--info-text)", onColor: "#fff" },
-  { key: "won", label: "Won", probability: 100, open: false, color: "var(--won)", text: "var(--primary-text)", onColor: "#fff" },
-  { key: "lost", label: "Lost", probability: 0, open: false, color: "var(--lost)", text: "var(--ink-muted)", onColor: "var(--ink)" },
+  {
+    key: "new",
+    label: "New",
+    probability: 10,
+    open: true,
+    color: "var(--primary)",
+    text: "var(--primary-text)",
+    onColor: "var(--ink)",
+  },
+  {
+    key: "qualified",
+    label: "Qualified",
+    probability: 25,
+    open: true,
+    color: "var(--secondary)",
+    text: "var(--secondary-text)",
+    onColor: "var(--ink)",
+  },
+  {
+    key: "proposal",
+    label: "Proposal",
+    probability: 50,
+    open: true,
+    color: "var(--tertiary)",
+    text: "var(--tertiary-text)",
+    onColor: "var(--ink)",
+  },
+  {
+    key: "negotiation",
+    label: "Negotiation",
+    probability: 75,
+    open: true,
+    color: "var(--info)",
+    text: "var(--info-text)",
+    onColor: "#fff",
+  },
+  {
+    key: "won",
+    label: "Won",
+    probability: 100,
+    open: false,
+    color: "var(--won)",
+    text: "var(--primary-text)",
+    onColor: "#fff",
+  },
+  {
+    key: "lost",
+    label: "Lost",
+    probability: 0,
+    open: false,
+    color: "var(--lost)",
+    text: "var(--ink-muted)",
+    onColor: "var(--ink)",
+  },
 ];
 
-export const STAGE: Record<Stage, StageInfo> = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<Stage, StageInfo>;
+export const STAGE: Record<Stage, StageInfo> = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<
+  Stage,
+  StageInfo
+>;
 export const OPEN_STAGES = STAGES.filter((s) => s.open).map((s) => s.key);
 
 export function isOpen(stage: Stage): boolean {
@@ -52,7 +103,11 @@ export const ACTIVITY_TYPES: Record<ActivityType, { label: string; color: string
   stage_change: { label: "Stage change", color: "var(--ink)" },
 };
 
-export function followUpLabel(state: FollowUpState, followUpDate: string | null, dayMonth: (iso: string) => string): string | null {
+export function followUpLabel(
+  state: FollowUpState,
+  followUpDate: string | null,
+  dayMonth: (iso: string) => string,
+): string | null {
   if (!state || !followUpDate) return null;
   if (state === "done") return "Done";
   if (state === "overdue") return "Overdue";

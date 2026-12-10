@@ -18,7 +18,11 @@ export function Timeline({ activities, showDeal = false }: { activities: Activit
   const remove = useDeleteActivity();
 
   if (activities.length === 0) {
-    return <p className="py-6 text-center text-ink-muted">Nothing logged yet. Log a note, call or email to start the timeline.</p>;
+    return (
+      <p className="py-6 text-center text-ink-muted">
+        Nothing logged yet. Log a note, call or email to start the timeline.
+      </p>
+    );
   }
 
   return (

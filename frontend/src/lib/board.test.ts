@@ -30,7 +30,10 @@ function board() {
   return [deal("A", "new", 0), deal("B", "new", 1), deal("C", "new", 2), deal("D", "new", 3), deal("P", "proposal", 0)];
 }
 
-const names = (deals: Deal[], stage: Stage) => column(deals, stage).map((d) => d.name).join("");
+const names = (deals: Deal[], stage: Stage) =>
+  column(deals, stage)
+    .map((d) => d.name)
+    .join("");
 const id = (deals: Deal[], name: string) => deals.find((d) => d.name === name)!.id;
 
 // The same cases as backend/tests/test_move.py, so the board agrees with the server.

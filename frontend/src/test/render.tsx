@@ -25,7 +25,10 @@ export function mockApi(routes: Record<string, (init?: RequestInit) => [number, 
     const handler = routes[`${method} ${url}`];
     if (!handler) throw new Error(`No mock for ${method} ${url}`);
     const [status, body] = handler(init);
-    return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+    return new Response(status === 204 ? null : JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    });
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;

@@ -87,7 +87,12 @@ function TopSearch() {
         className="w-full bg-transparent text-ink outline-none placeholder:text-ink-faint [&::-webkit-search-cancel-button]:hidden"
       />
       {query && (
-        <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="text-ink-muted hover:text-ink">
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => setQuery("")}
+          className="text-ink-muted hover:text-ink"
+        >
           <X className="size-4" />
         </button>
       )}
@@ -95,7 +100,17 @@ function TopSearch() {
   );
 }
 
-export function PageHeader({ title, hint, back, actions }: { title: string; hint?: ReactNode; back?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  hint,
+  back,
+  actions,
+}: {
+  title: string;
+  hint?: ReactNode;
+  back?: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <div className="mb-5 flex items-end justify-between gap-6">
       <div>
@@ -110,13 +125,28 @@ export function PageHeader({ title, hint, back, actions }: { title: string; hint
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="mb-2 inline-flex items-center gap-1 text-[13px] font-medium text-info-text hover:underline">
+    <Link
+      to={to}
+      className="mb-2 inline-flex items-center gap-1 text-[13px] font-medium text-info-text hover:underline"
+    >
       ← {children}
     </Link>
   );
 }
 
-export function Panel({ title, sub, actions, children, className = "" }: { title?: string; sub?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({
+  title,
+  sub,
+  actions,
+  children,
+  className = "",
+}: {
+  title?: string;
+  sub?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={`panel p-[22px] ${className}`}>
       {(title || actions) && (

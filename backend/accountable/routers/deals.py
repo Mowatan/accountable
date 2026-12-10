@@ -74,7 +74,7 @@ def create_deal(body: DealCreate, conn: Conn) -> dict:
         values["close_date"] = clock.today()
     # A new deal goes to the top of its column.
     column = _column_ids(conn, values["stage"])
-    new_id = conn.execute(insert(deals).values(**values, position=0)).inserted_primary_key[0]
+    new_id = conn.execute(insert(deals).values(**values, position=0).returning(deals.c.id)).scalar_one()
     _renumber(conn, [new_id, *column])
     return q.get_deal(conn, new_id)
 

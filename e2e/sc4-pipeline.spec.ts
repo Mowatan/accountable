@@ -34,7 +34,7 @@ test("drag with the keyboard", async ({ page }) => {
   await page.goto("/pipeline");
   const [first] = await cardNames(page, "Qualified");
   const card = column(page, "Qualified").locator("li", { hasText: first });
-  await card.focus();
+  await card.locator("[role=button]").focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(150);

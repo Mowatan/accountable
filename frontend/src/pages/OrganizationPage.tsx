@@ -18,7 +18,11 @@ import { STAGE, STAGES } from "../lib/stages";
 export function OrganizationPage() {
   const id = useIdParam();
   const org = useOrganization(id);
-  return <Loaded query={org} what="Organization">{(o) => <OrganizationView org={o} />}</Loaded>;
+  return (
+    <Loaded query={org} what="Organization">
+      {(o) => <OrganizationView org={o} />}
+    </Loaded>
+  );
 }
 
 function OrganizationView({ org }: { org: OrganizationDetail }) {
@@ -111,7 +115,9 @@ function OrganizationView({ org }: { org: OrganizationDetail }) {
             empty="No deals yet."
             to={(d) => `/deals/${d.id}`}
             title={(d) => d.name}
-            detail={(d) => `${d.contact_name ?? "No main contact"} · ${STAGE[d.stage].open ? "closes" : "closed"} ${date(d.close_date)}`}
+            detail={(d) =>
+              `${d.contact_name ?? "No main contact"} · ${STAGE[d.stage].open ? "closes" : "closed"} ${date(d.close_date)}`
+            }
             aside={(d) => (
               <>
                 {d.late && <LateBadge />}

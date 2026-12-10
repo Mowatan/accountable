@@ -17,14 +17,25 @@ import { money } from "../lib/format";
 const col = createColumnHelper<Organization>();
 const columns = [
   col.accessor("name", { header: "Name", cell: (c) => <span className="font-medium">{c.getValue()}</span> }),
-  col.accessor((o) => o.industry ?? undefined, { id: "industry", header: "Industry", sortUndefined: "last", cell: (c) => c.getValue() ?? <Muted>None</Muted> }),
+  col.accessor((o) => o.industry ?? undefined, {
+    id: "industry",
+    header: "Industry",
+    sortUndefined: "last",
+    cell: (c) => c.getValue() ?? <Muted>None</Muted>,
+  }),
   col.accessor((o) => o.website ?? undefined, {
     id: "website",
     header: "Website",
     sortUndefined: "last",
     cell: (c) =>
       c.getValue() ? (
-        <a href={c.getValue()} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-info-text hover:underline">
+        <a
+          href={c.getValue()}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="text-info-text hover:underline"
+        >
           {c.getValue()!.replace(/^https?:\/\/(www\.)?/, "")}
         </a>
       ) : (
@@ -33,7 +44,11 @@ const columns = [
   }),
   col.accessor("contact_count", { header: "Contacts", meta: { numeric: true } }),
   col.accessor("open_deal_count", { header: "Open deals", meta: { numeric: true } }),
-  col.accessor("open_pipeline_cents", { header: "Open pipeline", meta: { numeric: true }, cell: (c) => money(c.getValue()) }),
+  col.accessor("open_pipeline_cents", {
+    header: "Open pipeline",
+    meta: { numeric: true },
+    cell: (c) => money(c.getValue()),
+  }),
 ];
 
 export function Organizations() {

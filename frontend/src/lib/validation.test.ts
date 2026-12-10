@@ -10,8 +10,24 @@ function errors(schema: z.ZodType, value: unknown): Record<string, string> {
 
 const org = { name: "Acme", website: "", industry: "", notes: "" };
 const contact = { name: "Jo", email: "", phone: "", job_title: "", organization_id: "", status: "lead" };
-const deal = { name: "Renewal", organization_id: "1", contact_id: "", stage: "new", value: "1000", probability: "10", close_date: "" };
-const activity = { type: "note", contact_id: "1", deal_id: "", description: "Spoke", occurred_at: "2026-12-07T09:30", follow_up_date: "", done: false };
+const deal = {
+  name: "Renewal",
+  organization_id: "1",
+  contact_id: "",
+  stage: "new",
+  value: "1000",
+  probability: "10",
+  close_date: "",
+};
+const activity = {
+  type: "note",
+  contact_id: "1",
+  deal_id: "",
+  description: "Spoke",
+  occurred_at: "2026-12-07T09:30",
+  follow_up_date: "",
+  done: false,
+};
 
 describe("names are required", () => {
   test.each([organizationSchema, contactSchema, dealSchema])("%#", (schema) => {
@@ -22,12 +38,16 @@ describe("names are required", () => {
 });
 
 test("emails must look like emails", () => {
-  expect(errors(contactSchema, { ...contact, email: "jo@acme" })).toEqual({ email: "Enter an email like name@company.com" });
+  expect(errors(contactSchema, { ...contact, email: "jo@acme" })).toEqual({
+    email: "Enter an email like name@company.com",
+  });
   expect(errors(contactSchema, { ...contact, email: "jo@acme.example" })).toEqual({});
 });
 
 test("websites must look like web addresses, https:// added if left off", () => {
-  expect(errors(organizationSchema, { ...org, website: "not a site" })).toEqual({ website: "Enter a web address like www.company.com" });
+  expect(errors(organizationSchema, { ...org, website: "not a site" })).toEqual({
+    website: "Enter a web address like www.company.com",
+  });
   expect(errors(organizationSchema, { ...org, website: "acme.example" })).toEqual({});
   expect(withScheme("acme.example")).toBe("https://acme.example");
   expect(withScheme("http://acme.example")).toBe("http://acme.example");
@@ -57,7 +77,9 @@ describe("deals", () => {
 
 describe("activities", () => {
   test("needs a contact or a deal", () => {
-    expect(errors(activitySchema, { ...activity, contact_id: "" })).toEqual({ contact_id: "Choose a contact or a deal" });
+    expect(errors(activitySchema, { ...activity, contact_id: "" })).toEqual({
+      contact_id: "Choose a contact or a deal",
+    });
     expect(errors(activitySchema, { ...activity, contact_id: "", deal_id: "4" })).toEqual({});
   });
 

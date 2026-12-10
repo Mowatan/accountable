@@ -34,7 +34,10 @@ export function Column({
       className={`flex min-h-[620px] flex-col rounded-[18px] p-3 transition-colors ${info.open ? "bg-panel shadow-panel" : "bg-panel/55"} ${isOver ? "ring-2 ring-primary/40" : ""}`}
     >
       <header>
-        <div className="flex items-center justify-between rounded-xl px-3 py-2.5 font-semibold" style={{ background: info.color, color: info.onColor }}>
+        <div
+          className="flex items-center justify-between rounded-xl px-3 py-2.5 font-semibold"
+          style={{ background: info.color, color: info.onColor }}
+        >
           <h2>{info.label}</h2>
           <span className="num text-xs" data-testid="column-count">
             {searching ? `${cards.length} of ${figures.count} shown` : figures.count}

@@ -109,6 +109,6 @@ export function column(page: Page, stage: string): Locator {
 
 export async function cardNames(page: Page, stage: string): Promise<string[]> {
   await page.getByTestId("board-open").waitFor();
-  await page.locator("li[role=button]").first().waitFor();
+  await page.locator("li [role=button]").first().waitFor();
   return column(page, stage).locator("li a").allTextContents();
 }

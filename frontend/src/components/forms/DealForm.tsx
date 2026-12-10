@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { useContacts, useOrganizations, useSaveDeal, type Payload } from "../../api/hooks";
@@ -8,8 +8,31 @@ import { toCents, toDollarsInput } from "../../lib/format";
 import { STAGE, STAGES } from "../../lib/stages";
 import { dealSchema, idOrNull, type DealForm as Values } from "../../lib/validation";
 import { FormActions, FormDialog } from "../dialogs/FormDialog";
-import { Field, Input, Select } from "./Field";
+import { byName, Field, Input, LoadedSelect, Select } from "./Field";
 import { showServerErrors } from "./serverErrors";
+
+function defaultsFor(deal: Deal | undefined, stage: Stage, organizationId: number | undefined): Values {
+  if (!deal) {
+    return {
+      name: "",
+      organization_id: String(organizationId ?? ""),
+      contact_id: "",
+      stage,
+      value: "",
+      probability: String(STAGE[stage].probability),
+      close_date: "",
+    };
+  }
+  return {
+    name: deal.name,
+    organization_id: String(deal.organization_id ?? organizationId ?? ""),
+    contact_id: String(deal.contact_id ?? ""),
+    stage: deal.stage,
+    value: toDollarsInput(deal.value_cents),
+    probability: String(deal.probability),
+    close_date: deal.close_date ?? "",
+  };
+}
 
 export function DealForm({
   deal,
@@ -28,7 +51,6 @@ export function DealForm({
   const save = useSaveDeal();
   const orgs = useOrganizations();
   const contacts = useContacts();
-  const startStage = deal?.stage ?? stage;
   const {
     register,
     handleSubmit,
@@ -38,26 +60,21 @@ export function DealForm({
     formState: { errors, isDirty, dirtyFields },
   } = useForm<Values>({
     resolver: zodResolver(dealSchema),
-    defaultValues: {
-      name: deal?.name ?? "",
-      organization_id: String(deal?.organization_id ?? organizationId ?? ""),
-      contact_id: String(deal?.contact_id ?? ""),
-      stage: startStage,
-      value: deal ? toDollarsInput(deal.value_cents) : "",
-      probability: String(deal?.probability ?? STAGE[startStage].probability),
-      close_date: deal?.close_date ?? "",
-    },
+    defaultValues: defaultsFor(deal, stage, organizationId),
   });
 
-  // A deal takes its new stage's usual probability, unless one was typed in this edit (spec Concern 8).
+  // A deal takes its new stage's usual probability, unless one was typed in this edit (spec Decision 8).
+  // Typing is tracked here rather than with dirtyFields, which also counts a probability filled in from
+  // a stage once it differs from the starting value.
+  const [typedProbability, setTypedProbability] = useState(false);
   const chosenStage = useWatch({ control, name: "stage" });
   const chosenOrg = useWatch({ control, name: "organization_id" });
   useEffect(() => {
-    if (!dirtyFields.probability) {
+    if (!typedProbability) {
       const usual = chosenStage === deal?.stage ? deal.probability : STAGE[chosenStage].probability;
       setValue("probability", String(usual), { shouldDirty: false });
     }
-  }, [chosenStage, dirtyFields.probability, deal, setValue]);
+  }, [chosenStage, typedProbability, deal, setValue]);
 
   const submit = handleSubmit(async (v) => {
     const all: Payload = {
@@ -69,11 +86,13 @@ export function DealForm({
       probability: Number(v.probability),
       close_date: v.close_date || null,
     };
-    // When editing, send only what changed, so the server's stage rules fill in the rest.
+    // When editing, send only what changed, so the server's stage rules fill in the rest. The probability
+    // is sent only if it was typed.
     const sentKey: Record<string, keyof Values> = { value_cents: "value" };
     const body = deal
       ? Object.fromEntries(Object.entries(all).filter(([key]) => dirtyFields[(sentKey[key] ?? key) as keyof Values]))
-      : Object.fromEntries(Object.entries(all).filter(([key]) => key !== "probability" || dirtyFields.probability));
+      : { ...all };
+    if (!typedProbability) delete body.probability;
     if (deal && !("organization_id" in body)) body.organization_id = all.organization_id;
     try {
       const saved = await save.mutateAsync({ id: deal?.id, body });
@@ -86,68 +105,55 @@ export function DealForm({
   });
 
   const orgId = Number(chosenOrg);
-  const sortedContacts = (contacts.data ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
+  const sortedContacts = byName(contacts.data);
   const atOrg = sortedContacts.filter((c) => c.organization_id === orgId);
   const others = sortedContacts.filter((c) => c.organization_id !== orgId);
-  const orgName = orgs.data?.find((o) => o.id === orgId)?.name;
+  const orgName = byName(orgs.data).find((o) => o.id === orgId)?.name;
+  const closed = chosenStage === "won" || chosenStage === "lost";
+  const [title, saveLabel] = deal ? ["Edit deal", "Save"] : ["Add deal", "Add deal"];
 
   return (
-    <FormDialog open onClose={onClose} title={deal ? "Edit deal" : "Add deal"} wide dirty={isDirty}>
+    <FormDialog open onClose={onClose} title={title} wide dirty={isDirty}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field label="Name" error={errors.name?.message}>
-          {(a) => <Input {...a} {...register("name")} autoFocus placeholder="Annual contract" />}
+          {(a) => <Input {...a} {...register("name")} data-autofocus placeholder="Annual contract" />}
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Organization" error={errors.organization_id?.message}>
-            {(a) =>
-              orgs.data ? (
-                <Select {...a} {...register("organization_id")}>
-                  <option value="">Choose an organization</option>
-                  {orgs.data
-                    .slice()
-                    .sort((x, y) => x.name.localeCompare(y.name))
-                    .map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
-                      </option>
-                    ))}
-                </Select>
-              ) : (
-                <Select {...a} disabled>
-                  <option>Loading…</option>
-                </Select>
-              )
-            }
+            {(a) => (
+              <LoadedSelect {...a} {...register("organization_id")} loaded={Boolean(orgs.data)}>
+                <option value="">Choose an organization</option>
+                {byName(orgs.data).map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </LoadedSelect>
+            )}
           </Field>
           <Field label="Main contact" error={errors.contact_id?.message}>
-            {(a) =>
-              contacts.data ? (
-                <Select {...a} {...register("contact_id")}>
-                  <option value="">No main contact</option>
-                  {atOrg.length > 0 && (
-                    <optgroup label={`At ${orgName}`}>
-                      {atOrg.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  <optgroup label={atOrg.length ? "Everyone else" : "Contacts"}>
-                    {others.map((c) => (
+            {(a) => (
+              <LoadedSelect {...a} {...register("contact_id")} loaded={Boolean(contacts.data)}>
+                <option value="">No main contact</option>
+                {atOrg.length > 0 && (
+                  <optgroup label={`At ${orgName}`}>
+                    {atOrg.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
-                        {c.organization_name ? ` (${c.organization_name})` : ""}
                       </option>
                     ))}
                   </optgroup>
-                </Select>
-              ) : (
-                <Select {...a} disabled>
-                  <option>Loading…</option>
-                </Select>
-              )
-            }
+                )}
+                <optgroup label={atOrg.length ? "Everyone else" : "Contacts"}>
+                  {others.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                      {c.organization_name ? ` (${c.organization_name})` : ""}
+                    </option>
+                  ))}
+                </optgroup>
+              </LoadedSelect>
+            )}
           </Field>
         </div>
         <div className="grid grid-cols-3 gap-4">
@@ -166,17 +172,24 @@ export function DealForm({
             {(a) => <Input {...a} {...register("value")} inputMode="decimal" placeholder="25,000" className="num" />}
           </Field>
           <Field label="Probability (%)" error={errors.probability?.message}>
-            {(a) => <Input {...a} {...register("probability")} inputMode="numeric" className="num" />}
+            {(a) => (
+              <Input
+                {...a}
+                {...register("probability", { onChange: () => setTypedProbability(true) })}
+                inputMode="numeric"
+                className="num"
+              />
+            )}
           </Field>
         </div>
         <Field
-          label={chosenStage === "won" || chosenStage === "lost" ? "Close date" : "Expected close date"}
+          label={closed ? "Close date" : "Expected close date"}
           error={errors.close_date?.message}
-          hint={!deal && (chosenStage === "won" || chosenStage === "lost") ? "Leave empty to use today" : undefined}
+          hint={!deal && closed ? "Leave empty to use today" : undefined}
         >
           {(a) => <Input {...a} {...register("close_date")} type="date" className="num" />}
         </Field>
-        <FormActions saving={save.isPending} saveLabel={deal ? "Save" : "Add deal"} />
+        <FormActions saving={save.isPending} saveLabel={saveLabel} />
       </form>
     </FormDialog>
   );

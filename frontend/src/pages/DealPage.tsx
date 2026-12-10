@@ -19,7 +19,11 @@ import { STAGE, STAGES } from "../lib/stages";
 export function DealPage() {
   const id = useIdParam();
   const deal = useDeal(id);
-  return <Loaded query={deal} what="Deal">{(d) => <DealView deal={d} />}</Loaded>;
+  return (
+    <Loaded query={deal} what="Deal">
+      {(d) => <DealView deal={d} />}
+    </Loaded>
+  );
 }
 
 function DealView({ deal }: { deal: DealDetail }) {
@@ -57,13 +61,21 @@ function DealView({ deal }: { deal: DealDetail }) {
           },
           {
             label: "Main contact",
-            value: deal.contact_id ? <RecordLink to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</RecordLink> : <Muted>None</Muted>,
+            value: deal.contact_id ? (
+              <RecordLink to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</RecordLink>
+            ) : (
+              <Muted>None</Muted>
+            ),
           },
           { label: "Value", value: <span className="num">{money(deal.value_cents)}</span> },
           { label: "Probability", value: <span className="num">{percent(deal.probability)}</span> },
           {
             label: "Expected revenue",
-            value: STAGE[deal.stage].open ? <span className="num">{money(deal.expected_cents)}</span> : <Muted>Closed</Muted>,
+            value: STAGE[deal.stage].open ? (
+              <span className="num">{money(deal.expected_cents)}</span>
+            ) : (
+              <Muted>Closed</Muted>
+            ),
           },
           {
             label: STAGE[deal.stage].open ? "Expected close" : "Closed on",
@@ -123,8 +135,18 @@ function DealView({ deal }: { deal: DealDetail }) {
         <Panel title="Linked records" sub="The organization and the main contact">
           <LinkedList
             items={[
-              ...(deal.organization_id ? [{ to: `/organizations/${deal.organization_id}`, title: deal.organization_name!, detail: "Organization" }] : []),
-              ...(deal.contact_id ? [{ to: `/contacts/${deal.contact_id}`, title: deal.contact_name!, detail: "Main contact" }] : []),
+              ...(deal.organization_id
+                ? [
+                    {
+                      to: `/organizations/${deal.organization_id}`,
+                      title: deal.organization_name!,
+                      detail: "Organization",
+                    },
+                  ]
+                : []),
+              ...(deal.contact_id
+                ? [{ to: `/contacts/${deal.contact_id}`, title: deal.contact_name!, detail: "Main contact" }]
+                : []),
             ]}
             empty="No organization or main contact. Edit the deal to add them."
             to={(r) => r.to}
@@ -145,7 +167,15 @@ function DealView({ deal }: { deal: DealDetail }) {
 }
 
 /** Six steps, the current one filled in its stage color. Clicking a step moves the deal there. */
-function StageStepper({ current, onChoose, busy }: { current: Stage; onChoose: (stage: Stage) => void; busy: boolean }) {
+function StageStepper({
+  current,
+  onChoose,
+  busy,
+}: {
+  current: Stage;
+  onChoose: (stage: Stage) => void;
+  busy: boolean;
+}) {
   return (
     <ol className="mt-6 grid grid-cols-6 gap-2" aria-label="Stage">
       {STAGES.map((s) => {
@@ -161,7 +191,9 @@ function StageStepper({ current, onChoose, busy }: { current: Stage; onChoose: (
               style={active ? { background: s.color, color: s.onColor } : undefined}
             >
               <span className="block">{s.label}</span>
-              <span className={`num text-xs font-medium ${active ? "opacity-80" : "text-ink-muted"}`}>{percent(s.probability)}</span>
+              <span className={`num text-xs font-medium ${active ? "opacity-80" : "text-ink-muted"}`}>
+                {percent(s.probability)}
+              </span>
             </button>
           </li>
         );

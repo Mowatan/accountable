@@ -16,7 +16,7 @@ def list_organizations(conn: Conn) -> list[dict]:
 
 @router.post("", status_code=201)
 def create_organization(body: OrganizationCreate, conn: Conn) -> dict:
-    new_id = conn.execute(insert(orgs).values(**body.model_dump())).inserted_primary_key[0]
+    new_id = conn.execute(insert(orgs).values(**body.model_dump()).returning(orgs.c.id)).scalar_one()
     return q.get_organization(conn, new_id)
 
 
@@ -24,7 +24,8 @@ def create_organization(body: OrganizationCreate, conn: Conn) -> dict:
 def get_organization(org_id: int, conn: Conn) -> dict:
     org = q.get_organization(conn, org_id)
     org["contacts"] = [
-        r._asdict() for r in conn.execute(q.contact_select().where(contacts.c.organization_id == org_id).order_by(contacts.c.name))
+        r._asdict()
+        for r in conn.execute(q.contact_select().where(contacts.c.organization_id == org_id).order_by(contacts.c.name))
     ]
     org["deals"] = q.list_deals(conn, deals.c.organization_id == org_id)
     return org

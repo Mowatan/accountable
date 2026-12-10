@@ -25,7 +25,10 @@ export function moveDeal(deals: Deal[], id: number, stage: Stage, index: number,
   const target = column(deals, stage).filter((d) => d.id !== id);
   target.splice(Math.min(index, target.length), 0, moved);
   const positions = new Map<number, number>(target.map((d, i) => [d.id, i]));
-  if (stage !== deal.stage) column(deals, deal.stage).filter((d) => d.id !== id).forEach((d, i) => positions.set(d.id, i));
+  if (stage !== deal.stage)
+    column(deals, deal.stage)
+      .filter((d) => d.id !== id)
+      .forEach((d, i) => positions.set(d.id, i));
 
   return deals.map((d) => {
     const base = d.id === id ? moved : d;

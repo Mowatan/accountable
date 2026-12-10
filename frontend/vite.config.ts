@@ -12,9 +12,13 @@ const printAddress = {
   name: "accountable-print-address",
   configureServer(server: { httpServer: { once: (e: string, f: () => void) => void } | null }) {
     server.httpServer?.once("listening", () => {
-      setTimeout(() => console.log(`
+      setTimeout(
+        () =>
+          console.log(`
   Accountable is running. Open http://localhost:${webPort}
-`), 50);
+`),
+        50,
+      );
     });
   },
 };
@@ -34,5 +38,12 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      reporter: ["text-summary", "html"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

@@ -13,7 +13,10 @@ function tint(color: string, text: string) {
 export function StageBadge({ stage }: { stage: Stage }) {
   const s = STAGE[stage];
   return (
-    <span className={PILL} style={stage === "lost" ? { background: "var(--wash)", color: "var(--ink-muted)" } : tint(s.color, s.text)}>
+    <span
+      className={PILL}
+      style={stage === "lost" ? { background: "var(--wash)", color: "var(--ink-muted)" } : tint(s.color, s.text)}
+    >
       {s.label}
     </span>
   );

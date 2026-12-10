@@ -16,9 +16,12 @@ export function AnimatedNumber({ value, format }: { value: number; format: (n: n
       setShown(value);
       return;
     }
-    const began = performance.now();
+    // Timed from the first frame, so the clock is the same as the frames'. A start time from
+    // performance.now() can be later than the first frame's, which would count backwards for a frame.
+    let began: number | undefined;
     let frame = 0;
     const tick = (t: number) => {
+      began ??= t;
       const p = Math.min(1, (t - began) / 200);
       const eased = 1 - (1 - p) ** 3;
       const current = Math.round(start + (value - start) * eased);

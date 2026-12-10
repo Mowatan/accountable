@@ -15,16 +15,56 @@ def data(api):
         "won_old": api.deal(o, name="Won last year", stage="won", value_cents=10_000_00, close_date="2025-11-30"),
         "lost_nov": api.deal(o, name="Lost Nov", stage="lost", value_cents=5_000_00, close_date="2026-11-20"),
         "new": api.deal(o, name="New one", stage="new", value_cents=10_000_00, close_date="2027-01-15"),
-        "proposal": api.deal(other["id"], name="Proposal one", stage="proposal", value_cents=40_000_00, close_date="2026-12-01"),
-        "negotiation": api.deal(o, name="Negotiation one", stage="negotiation", value_cents=20_000_00, probability=60, close_date="2027-02-01"),
+        "proposal": api.deal(
+            other["id"], name="Proposal one", stage="proposal", value_cents=40_000_00, close_date="2026-12-01"
+        ),
+        "negotiation": api.deal(
+            o,
+            name="Negotiation one",
+            stage="negotiation",
+            value_cents=20_000_00,
+            probability=60,
+            close_date="2027-02-01",
+        ),
     }
     activities = {
-        "overdue_old": api.activity(contact_id=contact["id"], description="Oldest overdue", follow_up_date="2026-12-01", occurred_at="2026-11-20T10:00:00"),
-        "overdue": api.activity(contact_id=contact["id"], description="Overdue", follow_up_date="2026-12-04", occurred_at="2026-11-25T10:00:00"),
-        "today": api.activity(deal_id=deals["proposal"]["id"], description="Due today", follow_up_date="2026-12-07", occurred_at="2026-12-01T10:00:00"),
-        "week": api.activity(contact_id=contact["id"], description="In a week", follow_up_date="2026-12-14", occurred_at="2026-12-02T10:00:00"),
-        "later": api.activity(contact_id=contact["id"], description="Later", follow_up_date="2026-12-15", occurred_at="2026-12-03T10:00:00"),
-        "done": api.activity(contact_id=contact["id"], description="Done already", follow_up_date="2026-12-02", done=True, occurred_at="2026-11-28T10:00:00"),
+        "overdue_old": api.activity(
+            contact_id=contact["id"],
+            description="Oldest overdue",
+            follow_up_date="2026-12-01",
+            occurred_at="2026-11-20T10:00:00",
+        ),
+        "overdue": api.activity(
+            contact_id=contact["id"],
+            description="Overdue",
+            follow_up_date="2026-12-04",
+            occurred_at="2026-11-25T10:00:00",
+        ),
+        "today": api.activity(
+            deal_id=deals["proposal"]["id"],
+            description="Due today",
+            follow_up_date="2026-12-07",
+            occurred_at="2026-12-01T10:00:00",
+        ),
+        "week": api.activity(
+            contact_id=contact["id"],
+            description="In a week",
+            follow_up_date="2026-12-14",
+            occurred_at="2026-12-02T10:00:00",
+        ),
+        "later": api.activity(
+            contact_id=contact["id"],
+            description="Later",
+            follow_up_date="2026-12-15",
+            occurred_at="2026-12-03T10:00:00",
+        ),
+        "done": api.activity(
+            contact_id=contact["id"],
+            description="Done already",
+            follow_up_date="2026-12-02",
+            done=True,
+            occurred_at="2026-11-28T10:00:00",
+        ),
     }
     return deals, activities
 
@@ -53,7 +93,13 @@ def test_months(api, data):
 def test_pipeline_by_stage(api, data):
     pipeline = {p["stage"]: p for p in api.get("/api/dashboard")["pipeline"]}
     assert list(pipeline) == ["new", "qualified", "proposal", "negotiation"]
-    assert pipeline["proposal"] == {"stage": "proposal", "count": 1, "probability": 50, "value_cents": 40_000_00, "expected_cents": 20_000_00}
+    assert pipeline["proposal"] == {
+        "stage": "proposal",
+        "count": 1,
+        "probability": 50,
+        "value_cents": 40_000_00,
+        "expected_cents": 20_000_00,
+    }
     assert pipeline["qualified"]["count"] == 0
     assert pipeline["negotiation"]["expected_cents"] == 12_000_00
 
@@ -70,7 +116,12 @@ def test_funnel(api, data):
 
 def test_follow_ups_overdue_first_then_the_next_7_days(api, data):
     dashboard = api.get("/api/dashboard")
-    assert [a["description"] for a in dashboard["follow_ups"]] == ["Oldest overdue", "Overdue", "Due today", "In a week"]
+    assert [a["description"] for a in dashboard["follow_ups"]] == [
+        "Oldest overdue",
+        "Overdue",
+        "Due today",
+        "In a week",
+    ]
     assert [a["follow_up_state"] for a in dashboard["follow_ups"]] == ["overdue", "overdue", "upcoming", "upcoming"]
     assert dashboard["follow_ups"][2]["organization_name"] == "Beta Ltd"
     assert dashboard["overdue_count"] == 2

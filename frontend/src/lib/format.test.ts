@@ -1,5 +1,17 @@
 import { describe, expect, test } from "vitest";
-import { date, dayMonth, money, moneyShort, monthLabel, monthLong, percent, relativeTime, shortDate, toCents, toDollarsInput } from "./format";
+import {
+  date,
+  dayMonth,
+  money,
+  moneyShort,
+  monthLabel,
+  monthLong,
+  percent,
+  relativeTime,
+  shortDate,
+  toCents,
+  toDollarsInput,
+} from "./format";
 
 describe("money", () => {
   test("whole dollars with the currency", () => {

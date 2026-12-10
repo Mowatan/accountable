@@ -1,6 +1,8 @@
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, timedelta
+from itertools import pairwise
 
+import pytest
 from sqlalchemy import select
 
 from accountable import clock, db, rules, seed
@@ -60,18 +62,14 @@ def test_open_deals_close_in_the_next_3_months_or_are_late(test_database):
 
 def test_follow_ups_overdue_and_due_soon(test_database):
     data = seeded(test_database)
-    states = Counter(
-        rules.follow_up_state(a["follow_up_date"], a["done"], clock.today()) for a in data["activities"]
-    )
+    states = Counter(rules.follow_up_state(a["follow_up_date"], a["done"], clock.today()) for a in data["activities"])
     assert states["overdue"] >= 3
     assert states["upcoming"] >= 3
 
 
 def test_history_matches_every_deals_stage(test_database):
     data = seeded(test_database)
-    changes = sorted(
-        (a for a in data["activities"] if a["type"] == "stage_change"), key=lambda a: a["occurred_at"]
-    )
+    changes = sorted((a for a in data["activities"] if a["type"] == "stage_change"), key=lambda a: a["occurred_at"])
     for deal in data["deals"]:
         own = [a for a in changes if a["deal_id"] == deal["id"]]
         if deal["stage"] == "new":
@@ -80,7 +78,7 @@ def test_history_matches_every_deals_stage(test_database):
         assert own, deal["name"]
         assert own[0]["from_stage"] == "new"
         assert own[-1]["to_stage"] == deal["stage"]
-        for before, after in zip(own, own[1:]):
+        for before, after in pairwise(own):
             assert before["to_stage"] == after["from_stage"]
 
 
@@ -117,13 +115,9 @@ def test_dates_follow_the_day_the_seed_runs(test_database):
     first = seeded(test_database)
     clock.set_now(clock.now() + timedelta(days=40))
     later = seeded(test_database)
-    late_before = sorted(d["close_date"] for d in first["deals"] if d["stage"] == "won")[-1]
-    late_after = sorted(d["close_date"] for d in later["deals"] if d["stage"] == "won")[-1]
+    late_before = max(d["close_date"] for d in first["deals"] if d["stage"] == "won")
+    late_after = max(d["close_date"] for d in later["deals"] if d["stage"] == "won")
     assert late_after > late_before
-
-
-import pytest
-from datetime import datetime
 
 
 @pytest.mark.parametrize(

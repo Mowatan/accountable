@@ -18,7 +18,11 @@ export function Dashboard() {
   const [logging, setLogging] = useState(false);
 
   if (!dashboard.data) {
-    return <p className="p-8 text-center text-ink-muted">{dashboard.isError ? (dashboard.error as Error).message : "Loading…"}</p>;
+    return (
+      <p className="p-8 text-center text-ink-muted">
+        {dashboard.isError ? (dashboard.error as Error).message : "Loading…"}
+      </p>
+    );
   }
   const d = dashboard.data;
 
@@ -71,12 +75,30 @@ function OpenPipeline({ d }: { d: Data }) {
   return <PipelineDonut pipeline={d.pipeline} onOpenStage={() => navigate("/pipeline")} />;
 }
 
-function Tile({ label, icon, value, detail, feature = false, testId }: { label: string; icon: ReactNode; value: string; detail: ReactNode; feature?: boolean; testId: string }) {
+function Tile({
+  label,
+  icon,
+  value,
+  detail,
+  feature = false,
+  testId,
+}: {
+  label: string;
+  icon: ReactNode;
+  value: string;
+  detail: ReactNode;
+  feature?: boolean;
+  testId: string;
+}) {
   return (
     <div className={`col-span-3 rounded-[18px] p-[22px] shadow-panel ${feature ? "bg-ink text-white" : "bg-panel"}`}>
       <div className={`flex items-center justify-between text-[13px] ${feature ? "text-mist" : "text-ink-muted"}`}>
         {label}
-        <span className={`grid size-[30px] place-items-center rounded-[10px] ${feature ? "bg-primary/20 text-primary" : "bg-wash text-ink"}`}>{icon}</span>
+        <span
+          className={`grid size-[30px] place-items-center rounded-[10px] ${feature ? "bg-primary/20 text-primary" : "bg-wash text-ink"}`}
+        >
+          {icon}
+        </span>
       </div>
       <div className="num mt-2.5 mb-1.5 text-[30px] font-semibold tracking-[-0.02em]" data-testid={testId}>
         {value}
@@ -104,8 +126,20 @@ function Headline({ d }: { d: Data }) {
           </>
         }
       />
-      <Tile label="Open pipeline" icon={<Columns3 className="size-4" />} value={money(h.open_pipeline_cents)} detail={`${h.open_count} open ${h.open_count === 1 ? "deal" : "deals"}`} testId="open-pipeline" />
-      <Tile label="Expected revenue" icon={<LayoutGrid className="size-4" />} value={money(h.expected_cents)} detail="Value × probability" testId="expected-revenue" />
+      <Tile
+        label="Open pipeline"
+        icon={<Columns3 className="size-4" />}
+        value={money(h.open_pipeline_cents)}
+        detail={`${h.open_count} open ${h.open_count === 1 ? "deal" : "deals"}`}
+        testId="open-pipeline"
+      />
+      <Tile
+        label="Expected revenue"
+        icon={<LayoutGrid className="size-4" />}
+        value={money(h.expected_cents)}
+        detail="Value × probability"
+        testId="expected-revenue"
+      />
       <Tile
         label="Won, last 12 months"
         icon={<Briefcase className="size-4" />}
@@ -125,16 +159,27 @@ function subject(a: Activity): { label: string; to: string | null } {
 }
 
 function FollowUps({ items }: { items: Activity[] }) {
-  if (items.length === 0) return <p className="py-8 text-center text-ink-muted">No follow-ups due. Log an activity to add one.</p>;
+  if (items.length === 0)
+    return <p className="py-8 text-center text-ink-muted">No follow-ups due. Log an activity to add one.</p>;
   return (
-    <ul className="-mr-2 flex max-h-[352px] flex-col gap-2 overflow-y-auto pr-2" aria-label="Follow-ups" data-testid="follow-ups">
+    <ul
+      className="-mr-2 flex max-h-[352px] flex-col gap-2 overflow-y-auto pr-2"
+      aria-label="Follow-ups"
+      data-testid="follow-ups"
+    >
       {items.map((a) => {
         const overdue = a.follow_up_state === "overdue";
         const [day, month] = dayMonth(a.follow_up_date!).split(" ");
         const about = subject(a);
         return (
-          <li key={a.id} className="grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-xl bg-page p-2.5" data-state={a.follow_up_state}>
-            <div className={`grid size-11 place-items-center rounded-[10px] text-center text-[11px] leading-tight ${overdue ? "bg-alert text-white" : "bg-panel text-ink-muted"}`}>
+          <li
+            key={a.id}
+            className="grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-xl bg-page p-2.5"
+            data-state={a.follow_up_state}
+          >
+            <div
+              className={`grid size-11 place-items-center rounded-[10px] text-center text-[11px] leading-tight ${overdue ? "bg-alert text-white" : "bg-panel text-ink-muted"}`}
+            >
               <span>
                 <b className={`num block text-[15px] font-semibold ${overdue ? "text-white" : "text-ink"}`}>{day}</b>
                 {month}
@@ -163,7 +208,12 @@ function FollowUps({ items }: { items: Activity[] }) {
 }
 
 function RecentActivity({ items }: { items: Activity[] }) {
-  if (items.length === 0) return <p className="py-8 text-center text-ink-muted">Nothing has happened yet. Log a note, call or email to see it here.</p>;
+  if (items.length === 0)
+    return (
+      <p className="py-8 text-center text-ink-muted">
+        Nothing has happened yet. Log a note, call or email to see it here.
+      </p>
+    );
   return (
     <ul className="grid grid-cols-3 gap-3" data-testid="recent-activity">
       {items.map((a) => {

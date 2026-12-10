@@ -4,7 +4,7 @@ import {
   getFilteredRowModel,
   getSortedRowModel,
   useReactTable,
-  type ColumnDef,
+  type TableOptions,
   type Row,
   type SortingState,
 } from "@tanstack/react-table";
@@ -30,7 +30,8 @@ function byValue<T>(a: Row<T>, b: Row<T>, columnId: string): number {
 
 export interface DataTableProps<T> {
   data: T[];
-  columns: ColumnDef<T, any>[];
+  /** Whatever useReactTable accepts, since each column holds values of its own type. */
+  columns: TableOptions<T>["columns"];
   /** The text the search box matches against: every visible text column. */
   searchText: (row: T) => (string | null | undefined)[];
   query: string;
@@ -108,7 +109,9 @@ export function DataTable<T>({
                   </th>
                 );
               })}
-              <th className={`sticky top-0 z-10 w-24 bg-panel shadow-[inset_0_-1px_0_var(--line)] ${above ? "" : "rounded-tr-[18px]"}`}>
+              <th
+                className={`sticky top-0 z-10 w-24 bg-panel shadow-[inset_0_-1px_0_var(--line)] ${above ? "" : "rounded-tr-[18px]"}`}
+              >
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -130,11 +133,25 @@ export function DataTable<T>({
                 </td>
               ))}
               <td className="border-b border-line px-2 group-last:border-b-0">
-                <div className="flex justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
-                  <IconButton label={`Edit ${rowName(row.original)}`} onClick={() => onEdit(row.original)}>
+                {/* Each action stops its click there, so the row doesn't open as well. */}
+                <div className="flex justify-end gap-0.5">
+                  <IconButton
+                    label={`Edit ${rowName(row.original)}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(row.original);
+                    }}
+                  >
                     <Pencil className="size-4" />
                   </IconButton>
-                  <IconButton label={`Delete ${rowName(row.original)}`} tone="danger" onClick={() => onDelete(row.original)}>
+                  <IconButton
+                    label={`Delete ${rowName(row.original)}`}
+                    tone="danger"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDelete(row.original);
+                    }}
+                  >
                     <Trash2 className="size-4" />
                   </IconButton>
                 </div>

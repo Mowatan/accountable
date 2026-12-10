@@ -1,5 +1,18 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip as ChartTooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { Dashboard } from "../../api/types";
 import { COLORS, STAGE_HEX } from "../../lib/colors";
 import { money, moneyShort, monthLabel, monthLong, percent } from "../../lib/format";
@@ -34,7 +47,12 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
     dashed: inProgress && i >= last - 1 ? m.won_cents : null,
   }));
   return (
-    <div className="h-[340px]" data-testid="revenue-chart" role="img" aria-label="Line chart of revenue won by month, last 12 months">
+    <div
+      className="h-[340px]"
+      data-testid="revenue-chart"
+      role="img"
+      aria-label="Line chart of revenue won by month, last 12 months"
+    >
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 16, right: 16, bottom: 0, left: 0 }}>
           <defs>
@@ -45,7 +63,13 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
           </defs>
           <CartesianGrid vertical={false} stroke={COLORS.line} />
           <XAxis dataKey="label" tick={MONTH_AXIS} axisLine={false} tickLine={false} />
-          <YAxis tick={AXIS} axisLine={false} tickLine={false} tickFormatter={(v: number) => moneyShort(v)} width={64} />
+          <YAxis
+            tick={AXIS}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v: number) => moneyShort(v)}
+            width={64}
+          />
           <ChartTooltip
             cursor={{ stroke: COLORS.inkFaint, strokeDasharray: "3 3" }}
             content={({ active, payload }) => {
@@ -109,16 +133,29 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
 
 /** Deals won and lost per month, side by side, last 6 months. */
 export function WonLostChart({ months }: { months: Dashboard["months"] }) {
-  const data = months.slice(-6).map((m) => ({ label: monthLabel(m.month), month: m.month, won: m.won_count, lost: m.lost_count }));
+  const data = months
+    .slice(-6)
+    .map((m) => ({ label: monthLabel(m.month), month: m.month, won: m.won_count, lost: m.lost_count }));
   return (
     <>
-      <div className="h-[210px]" data-testid="won-lost-chart" role="img" aria-label="Bar chart of deals won and lost per month, last 6 months">
+      <div
+        className="h-[210px]"
+        data-testid="won-lost-chart"
+        role="img"
+        aria-label="Bar chart of deals won and lost per month, last 6 months"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: -24 }} barGap={2}>
             <CartesianGrid vertical={false} stroke={COLORS.line} />
             <XAxis dataKey="label" tick={MONTH_AXIS} axisLine={false} tickLine={false} />
             {/* Top out at the busiest month (at least 2), so a quiet year still fills the panel. */}
-            <YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(2, max)]} tick={AXIS} axisLine={false} tickLine={false} />
+            <YAxis
+              allowDecimals={false}
+              domain={[0, (max: number) => Math.max(2, max)]}
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+            />
             <ChartTooltip
               cursor={{ fill: "rgba(7,59,76,0.04)" }}
               content={({ active, payload }) => {
@@ -178,7 +215,12 @@ export function PipelineDonut({ pipeline, onOpenStage }: { pipeline: Dashboard["
                 content={({ active, payload }) => {
                   const p = payload?.[0]?.payload as Dashboard["pipeline"][number] | undefined;
                   if (!active || !p) return null;
-                  return <ChartTip title={STAGE[p.stage].label} lines={[money(p.value_cents), `${money(p.expected_cents)} expected`]} />;
+                  return (
+                    <ChartTip
+                      title={STAGE[p.stage].label}
+                      lines={[money(p.value_cents), `${money(p.expected_cents)} expected`]}
+                    />
+                  );
                 }}
               />
             )}
@@ -194,7 +236,11 @@ export function PipelineDonut({ pipeline, onOpenStage }: { pipeline: Dashboard["
       <ul className="grid gap-3">
         {pipeline.map((p) => (
           <li key={p.stage}>
-            <button type="button" onClick={onOpenStage} className="grid w-full grid-cols-[12px_1fr_auto] items-center gap-2.5 rounded-lg text-left hover:bg-wash">
+            <button
+              type="button"
+              onClick={onOpenStage}
+              className="grid w-full grid-cols-[12px_1fr_auto] items-center gap-2.5 rounded-lg text-left hover:bg-wash"
+            >
               <span className="size-3 rounded" style={{ background: STAGE_HEX[p.stage] }} />
               <span className="font-medium">
                 {STAGE[p.stage].label}
@@ -204,7 +250,9 @@ export function PipelineDonut({ pipeline, onOpenStage }: { pipeline: Dashboard["
               </span>
               <span className="num text-right text-[13px] font-semibold">
                 {money(p.value_cents)}
-                <small className="block text-[11px] font-normal text-ink-muted">{moneyShort(p.expected_cents)} expected</small>
+                <small className="block text-[11px] font-normal text-ink-muted">
+                  {moneyShort(p.expected_cents)} expected
+                </small>
               </span>
             </button>
           </li>
@@ -218,23 +266,39 @@ export function PipelineDonut({ pipeline, onOpenStage }: { pipeline: Dashboard["
 export function Funnel({ funnel }: { funnel: Dashboard["funnel"] }) {
   const top = Math.max(1, funnel[0]?.value_cents ?? 0);
   return (
-    <div className="grid h-[230px] grid-cols-5 items-end gap-2.5" data-testid="funnel" role="list" aria-label="Sales funnel">
+    <div
+      className="grid h-[230px] grid-cols-5 items-end gap-2.5"
+      data-testid="funnel"
+      role="list"
+      aria-label="Sales funnel"
+    >
       {funnel.map((f, i) => (
         <Tooltip.Root key={f.stage}>
-          <Tooltip.Trigger asChild>
-            <div role="listitem" tabIndex={0} className="grid h-full grid-rows-[auto_1fr_auto] text-center outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
-              <span className="num mb-1.5 text-xs font-semibold">{moneyShort(f.value_cents)}</span>
-              <div
-                className="self-end rounded-t-[10px] rounded-b-[4px] transition-[height] duration-200"
-                style={{ height: `${Math.max(2, (f.value_cents / top) * 150)}px`, background: STAGE_HEX[f.stage] }}
-              />
-              <span className="mt-2 text-xs font-medium">{STAGE[f.stage].label}</span>
-              <span className="text-[11px] text-ink-muted">{i === 0 ? "Started" : f.kept_pct === null ? "None kept" : `${f.kept_pct}% kept`}</span>
-            </div>
-          </Tooltip.Trigger>
+          <div role="listitem" className="h-full">
+            {/* A button, so the exact figures can be reached with the keyboard too. */}
+            <Tooltip.Trigger asChild>
+              <button
+                type="button"
+                className="grid h-full w-full grid-rows-[auto_1fr_auto] text-center outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+              >
+                <span className="num mb-1.5 text-xs font-semibold">{moneyShort(f.value_cents)}</span>
+                <span
+                  className="block self-end rounded-t-[10px] rounded-b-[4px] transition-[height] duration-200"
+                  style={{ height: `${Math.max(2, (f.value_cents / top) * 150)}px`, background: STAGE_HEX[f.stage] }}
+                />
+                <span className="mt-2 text-xs font-medium">{STAGE[f.stage].label}</span>
+                <span className="text-[11px] text-ink-muted">
+                  {i === 0 ? "Started" : f.kept_pct === null ? "None kept" : `${f.kept_pct}% kept`}
+                </span>
+              </button>
+            </Tooltip.Trigger>
+          </div>
           <Tooltip.Portal>
             <Tooltip.Content sideOffset={4} className="z-50">
-              <ChartTip title={`Reached ${STAGE[f.stage].label}`} lines={[money(f.value_cents), `${f.deals} ${f.deals === 1 ? "deal" : "deals"}`]} />
+              <ChartTip
+                title={`Reached ${STAGE[f.stage].label}`}
+                lines={[money(f.value_cents), `${f.deals} ${f.deals === 1 ? "deal" : "deals"}`]}
+              />
             </Tooltip.Content>
           </Tooltip.Portal>
         </Tooltip.Root>

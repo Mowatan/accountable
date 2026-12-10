@@ -24,7 +24,7 @@ def list_contacts(conn: Conn) -> list[dict]:
 def create_contact(body: ContactCreate, conn: Conn) -> dict:
     values = body.model_dump()
     _check_organization(conn, values)
-    new_id = conn.execute(insert(contacts).values(**values)).inserted_primary_key[0]
+    new_id = conn.execute(insert(contacts).values(**values).returning(contacts.c.id)).scalar_one()
     return q.get_contact(conn, new_id)
 
 

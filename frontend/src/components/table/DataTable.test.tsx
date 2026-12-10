@@ -52,7 +52,11 @@ function Harness({ data = rows, onAdd = () => {} }: { data?: Row[]; onAdd?: () =
   );
 }
 
-const names = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
+const names = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((r) => within(r).getAllByRole("cell")[0].textContent);
 
 describe("search", () => {
   test("matches any visible text column, ignoring case", async () => {

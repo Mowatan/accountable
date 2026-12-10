@@ -20,7 +20,11 @@ const STATUS_ORDER: Record<Status, number> = { lead: 0, qualified: 1, customer: 
 const col = createColumnHelper<Contact>();
 const columns = [
   col.accessor("name", { header: "Name", cell: (c) => <span className="font-medium">{c.getValue()}</span> }),
-  col.accessor((c) => STATUS_ORDER[c.status], { id: "status", header: "Status", cell: (c) => <StatusBadge status={c.row.original.status} /> }),
+  col.accessor((c) => STATUS_ORDER[c.status], {
+    id: "status",
+    header: "Status",
+    cell: (c) => <StatusBadge status={c.row.original.status} />,
+  }),
   col.accessor((c) => c.organization_name ?? undefined, {
     id: "organization",
     header: "Organization",
@@ -32,8 +36,18 @@ const columns = [
         <Muted>No organization</Muted>
       ),
   }),
-  col.accessor((c) => c.job_title ?? undefined, { id: "job_title", header: "Job title", sortUndefined: "last", cell: (c) => c.getValue() ?? <Muted>None</Muted> }),
-  col.accessor((c) => c.email ?? undefined, { id: "email", header: "Email", sortUndefined: "last", cell: (c) => c.getValue() ?? <Muted>None</Muted> }),
+  col.accessor((c) => c.job_title ?? undefined, {
+    id: "job_title",
+    header: "Job title",
+    sortUndefined: "last",
+    cell: (c) => c.getValue() ?? <Muted>None</Muted>,
+  }),
+  col.accessor((c) => c.email ?? undefined, {
+    id: "email",
+    header: "Email",
+    sortUndefined: "last",
+    cell: (c) => c.getValue() ?? <Muted>None</Muted>,
+  }),
   col.accessor((c) => c.phone ?? undefined, {
     id: "phone",
     header: "Phone",
@@ -59,7 +73,11 @@ export function Contacts() {
   const shown = filter === "all" ? all : all.filter((c) => c.status === filter);
   const options: { key: Filter; label: string; count: number }[] = [
     { key: "all", label: "All", count: all.length },
-    ...STATUSES.map((s) => ({ key: s.key as Filter, label: s.key === "lead" ? "Leads" : s.key === "qualified" ? "Qualified" : "Customers", count: all.filter((c) => c.status === s.key).length })),
+    ...STATUSES.map((s) => ({
+      key: s.key as Filter,
+      label: s.key === "lead" ? "Leads" : s.key === "qualified" ? "Qualified" : "Customers",
+      count: all.filter((c) => c.status === s.key).length,
+    })),
   ];
 
   const filterBar = (
@@ -96,7 +114,14 @@ export function Contacts() {
           above={filterBar}
           data={shown}
           columns={columns}
-          searchText={(c) => [c.name, STATUSES.find((s) => s.key === c.status)?.label, c.organization_name, c.job_title, c.email, c.phone]}
+          searchText={(c) => [
+            c.name,
+            STATUSES.find((s) => s.key === c.status)?.label,
+            c.organization_name,
+            c.job_title,
+            c.email,
+            c.phone,
+          ]}
           query={query}
           onClearSearch={clear}
           onOpen={(c) => navigate(`/contacts/${c.id}`)}
@@ -116,7 +141,9 @@ export function Contacts() {
           initialSort={[{ id: "name", desc: false }]}
         />
       ) : (
-        <p className="p-8 text-center text-ink-muted">{contacts.isError ? (contacts.error as Error).message : "Loading…"}</p>
+        <p className="p-8 text-center text-ink-muted">
+          {contacts.isError ? (contacts.error as Error).message : "Loading…"}
+        </p>
       )}
       {adding && <ContactForm onClose={() => setAdding(false)} />}
       {editing && <ContactForm contact={editing} onClose={() => setEditing(null)} />}

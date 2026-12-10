@@ -7,7 +7,7 @@ import type { Activity } from "../../api/types";
 import { activitySchema, idOrNull, type ActivityForm as Values } from "../../lib/validation";
 import { ActivityIcon } from "../badges/Badges";
 import { FormActions, FormDialog } from "../dialogs/FormDialog";
-import { Field, Input, Select, TextArea } from "./Field";
+import { byName, Field, Input, LoadedSelect, TextArea } from "./Field";
 import { showServerErrors } from "./serverErrors";
 
 const TYPES = [
@@ -15,6 +15,30 @@ const TYPES = [
   { key: "call", label: "Call" },
   { key: "email", label: "Email" },
 ] as const;
+
+function defaultsFor(activity: Activity | undefined, contactId?: number | null, dealId?: number | null): Values {
+  const toInput = (d: Date) => format(d, "yyyy-MM-dd'T'HH:mm");
+  if (!activity) {
+    return {
+      type: "note",
+      contact_id: String(contactId ?? ""),
+      deal_id: String(dealId ?? ""),
+      description: "",
+      occurred_at: toInput(new Date()),
+      follow_up_date: "",
+      done: false,
+    };
+  }
+  return {
+    type: activity.type === "stage_change" ? "note" : activity.type,
+    contact_id: String(activity.contact_id ?? contactId ?? ""),
+    deal_id: String(activity.deal_id ?? dealId ?? ""),
+    description: activity.description,
+    occurred_at: toInput(parseISO(activity.occurred_at)),
+    follow_up_date: activity.follow_up_date ?? "",
+    done: activity.done,
+  };
+}
 
 /** Log or edit a note, call or email, optionally with a follow-up date. */
 export function ActivityForm({
@@ -39,15 +63,7 @@ export function ActivityForm({
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: zodResolver(activitySchema),
-    defaultValues: {
-      type: activity && activity.type !== "stage_change" ? activity.type : "note",
-      contact_id: String(activity?.contact_id ?? contactId ?? ""),
-      deal_id: String(activity?.deal_id ?? dealId ?? ""),
-      description: activity?.description ?? "",
-      occurred_at: format(activity ? parseISO(activity.occurred_at) : new Date(), "yyyy-MM-dd'T'HH:mm"),
-      follow_up_date: activity?.follow_up_date ?? "",
-      done: activity?.done ?? false,
-    },
+    defaultValues: defaultsFor(activity, contactId, dealId),
   });
   const followUp = useWatch({ control, name: "follow_up_date" });
 
@@ -72,9 +88,6 @@ export function ActivityForm({
     }
   });
 
-  const sortedContacts = (contacts.data ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
-  const sortedDeals = (deals.data ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
-
   return (
     <FormDialog open onClose={onClose} title={activity ? "Edit activity" : "Log activity"} dirty={isDirty}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -95,45 +108,40 @@ export function ActivityForm({
         </fieldset>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Contact" error={errors.contact_id?.message}>
-            {(a) =>
-              contacts.data ? (
-                <Select {...a} {...register("contact_id")}>
-                  <option value="">No contact</option>
-                  {sortedContacts.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </Select>
-              ) : (
-                <Select {...a} disabled>
-                  <option>Loading…</option>
-                </Select>
-              )
-            }
+            {(a) => (
+              <LoadedSelect {...a} {...register("contact_id")} loaded={Boolean(contacts.data)}>
+                <option value="">No contact</option>
+                {byName(contacts.data).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </LoadedSelect>
+            )}
           </Field>
           <Field label="Deal" error={errors.deal_id?.message}>
-            {(a) =>
-              deals.data ? (
-                <Select {...a} {...register("deal_id")}>
-                  <option value="">No deal</option>
-                  {sortedDeals.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                      {d.organization_name ? ` (${d.organization_name})` : ""}
-                    </option>
-                  ))}
-                </Select>
-              ) : (
-                <Select {...a} disabled>
-                  <option>Loading…</option>
-                </Select>
-              )
-            }
+            {(a) => (
+              <LoadedSelect {...a} {...register("deal_id")} loaded={Boolean(deals.data)}>
+                <option value="">No deal</option>
+                {byName(deals.data).map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                    {d.organization_name ? ` (${d.organization_name})` : ""}
+                  </option>
+                ))}
+              </LoadedSelect>
+            )}
           </Field>
         </div>
         <Field label="What happened" error={errors.description?.message}>
-          {(a) => <TextArea {...a} {...register("description")} autoFocus placeholder="Agreed payment terms, legal to review" />}
+          {(a) => (
+            <TextArea
+              {...a}
+              {...register("description")}
+              data-autofocus
+              placeholder="Agreed payment terms, legal to review"
+            />
+          )}
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="When" error={errors.occurred_at?.message}>

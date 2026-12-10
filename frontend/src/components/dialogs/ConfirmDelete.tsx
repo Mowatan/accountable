@@ -4,12 +4,15 @@ import { useImpact, type Impact } from "../../api/hooks";
 import { ApiError } from "../../api/client";
 import { Button } from "../ui/Button";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each kind of record describes its own impact type
-export interface DeleteTarget<T extends Impact = any> {
+export interface DeleteTarget<T extends Impact = Impact> {
   name: string;
   /** The delete-impact endpoint, for the real counts. Left out when nothing can be linked. */
   impactPath?: string;
-  describe: (impact: T) => string;
+  /**
+   * The impact is undefined when there's no impactPath. A method, so a target for one kind of record
+   * still counts as a DeleteTarget.
+   */
+  describe(impact: T | undefined): string;
   onConfirm: () => Promise<unknown>;
   /** Called once the record is gone, to leave its page for example. */
   onDeleted?: () => void;
@@ -47,7 +50,8 @@ export function ConfirmDelete({ target, onClose }: { target: DeleteTarget | null
                 : "Checking what's linked to it…"}
           </Dialog.Description>
           <div className="mt-6 flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose} autoFocus>
+            {/* Radix moves focus to Cancel, the first button, when the dialog opens. */}
+            <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
             <Button variant="danger" onClick={confirm} disabled={!ready}>

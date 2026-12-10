@@ -70,6 +70,7 @@ Your data lives in `data/accountable.db`.
   - A Claude Code Stop hook runs `npm run check:quick` when Claude finishes a turn and sends the failures back once. Tested by piping the hook's input to it: with a broken file it blocked and listed only the failed steps; with `stop_hook_active` set it let Claude stop.
   - A Claude Code PreToolUse hook blocks edits to `.env` through the file tools, Bash and PowerShell. Tested with 16 inputs (edits blocked, `.env.example` and reads allowed), and live: a shell write to `.env` was blocked in the session.
 - CI added (2026-12-10): `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks and scans the repo first, then installs Node and uv and runs `npm run check`, with the Google Chrome already on GitHub's runner. If the run fails, it uploads the Playwright report. It uses no secrets. Playwright now writes an HTML report to `playwright-report/` so there's a report to upload. Tested locally: the workflow parses and has the requested trigger, job and step order. Its gitleaks install step, run in Git Bash, downloaded the release, matched its checksum and unpacked the binary, and it failed on a tampered download and on a missing version. `npm run check` passes with the new report. It hasn't run on GitHub yet; the first push will run it.
+- Improvement step added (2026-12-10): `docs/IMPROVE.md` says how to improve the harness after each change, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
 
 ## Tests
 

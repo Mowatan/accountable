@@ -54,6 +54,7 @@ Your data lives in `data/accountable.db`.
   Kept as the spec says, not as the mockup shows: the search box is hidden on the dashboard (Concern 15) and the Pipeline title is in Instrument Sans (Concern 13).
 - `npm test` hardened (2026-12-08): it now runs all three suites even when one fails, prints a PASS or FAIL summary and exits non-zero on any failure (`scripts/test.mjs`). It also stops test servers that an interrupted run left behind. `AGENTS.md` says to run it before calling work done.
 - Docs reorganized for future changes (2026-12-08): `docs/spec.md` now describes the whole product as it stands, with the problem statement, the acceptance criteria and the build decisions below folded in. Each change gets its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`. No code changed.
+- Standards linked (2026-12-10): `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks each change against it. The checks it lists, such as `npm run check`, aren't built yet.
 
 ## Tests
 

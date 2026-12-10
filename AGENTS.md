@@ -7,6 +7,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/spec.md`: read this first. It describes the whole product as it stands today
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, holding that change's `intent.md` (what it's for) and `plan.md` (how it gets built)
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: the code quality checks every change must pass
 - `docs/STATUS.md`: what's done so far
 
 Only read the current change's folder, the one named after the branch you're on. The other folders record past changes; `docs/spec.md` already describes what they built, so don't read them.

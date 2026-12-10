@@ -317,6 +317,10 @@ scripts/
   gitleaks.mjs          scans every branch and the files on disk for secrets
   steps.mjs             runs a list of steps and prints PASS or FAIL for each
 .gitattributes          LF line endings in every checkout
+lefthook.yml            the pre-commit hook
+.claude/
+  settings.json         Claude Code permissions and hooks
+  hooks/                check-on-stop.mjs and protect-env.mjs
 data/                   accountable.db (gitignored)
 ```
 
@@ -417,6 +421,11 @@ After any change, the frontend refreshes the affected TanStack Query caches: the
 | Backend types | ty |
 | Secrets | gitleaks (`scripts/gitleaks.mjs`): every commit on every branch, then the files on disk except what git ignores, so the git-ignored `.env` can hold local keys |
 | Tests | `npm test`, with Vitest's v8 coverage and pytest-cov each failing under 80% |
+
+Hooks run some of these checks sooner:
+
+- **Pre-commit** (lefthook, `lefthook.yml`, installed by `npm install` through the `prepare` script): Prettier and ruff format on the staged files, staging the result, then ESLint and ruff check on the staged files, tsc, ty, and gitleaks on the staged changes (`node scripts/gitleaks.mjs --staged`). No tests, so it stays quick.
+- **Claude Code** (`.claude/settings.json`): when Claude finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failures back to it, once per stop. Before a file edit or shell command, `.claude/hooks/protect-env.mjs` blocks any change to `.env`.
 
 typescript-eslint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the frontend installs TypeScript 6 under the `typescript` name (`@typescript/typescript6`) for it, and TypeScript 7 as `@typescript/native` for `tsc`.
 

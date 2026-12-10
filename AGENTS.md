@@ -25,6 +25,12 @@ Run `npm run check` from the repo root before you call any piece of work done, a
 
 `npm run check:quick` runs the same steps without the end-to-end tests. `npm run format` fixes the formatting.
 
+## Hooks
+
+- **Pre-commit (lefthook, `lefthook.yml`):** formats the staged files and stages the result, then runs ESLint, ruff check, tsc, ty and gitleaks on what's staged. `npm install` installs it. If it fails, fix the cause; don't skip it with `--no-verify`.
+- **Claude Code, when you finish a turn (`.claude/hooks/check-on-stop.mjs`):** runs `npm run check:quick` and, if anything fails, sends you the failures to fix. It blocks once, so after fixing, run `npm run check:quick` yourself to confirm it passes.
+- **Claude Code, before a tool runs (`.claude/hooks/protect-env.mjs`):** blocks any edit to `.env`. The user writes it themselves.
+
 ## Testing
 
 `npm test` runs all three suites, even when an earlier one fails, then prints a PASS or FAIL summary for each. It exits non-zero if any test fails:

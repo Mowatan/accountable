@@ -3,6 +3,9 @@
 //  2. the files on disk, so a secret is caught before it's committed.
 // The second pass leaves out what git ignores, such as .env, node_modules and .venv: git never commits
 // those, so .env is where local keys belong. Exits with 1 if gitleaks finds anything.
+//
+//   node scripts/gitleaks.mjs            both passes, for npm run check
+//   node scripts/gitleaks.mjs --staged   only what's staged, for the pre-commit hook
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -47,6 +50,11 @@ function configFile(dir) {
   const file = join(dir, "gitleaks.toml");
   writeFileSync(file, `[extend]\n${base}\n\n[[allowlists]]\ndescription = "Ignored by git"\npaths = [\n${paths.join("\n")}\n]\n`);
   return file;
+}
+
+if (process.argv.includes("--staged")) {
+  const staged = gitleaks(["git", ".", "--pre-commit", "--staged"]);
+  process.exit(staged ? 0 : 1);
 }
 
 console.log("Every commit on every branch:");

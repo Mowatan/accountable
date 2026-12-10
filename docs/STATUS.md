@@ -65,6 +65,10 @@ Your data lives in `data/accountable.db`.
   - The board's drop no longer resets state from an effect.
   - Coverage: frontend unit tests went from 34% to 97% of statements (147 tests), with every page opened at its address against a fake backend. Backend coverage is 97% of lines and branches.
   - Two bugs the new tests found: changing a deal's stage in its form and back again kept the in-between stage's probability and saved it, and the board's animated figures could count backwards for a frame. Both are fixed, with tests.
+- Hooks added (2026-12-10):
+  - A lefthook pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks on them, in about 9 seconds. `npm install` installs it. Tested by running `.git/hooks/pre-commit` against staged test files: it reformatted and re-staged a badly formatted file, kept a file's unstaged changes out of the commit, and failed on a lint error, a type error, a staged fake key, and a missing gitleaks (with how to install it).
+  - A Claude Code Stop hook runs `npm run check:quick` when Claude finishes a turn and sends the failures back once. Tested by piping the hook's input to it: with a broken file it blocked and listed only the failed steps; with `stop_hook_active` set it let Claude stop.
+  - A Claude Code PreToolUse hook blocks edits to `.env` through the file tools, Bash and PowerShell. Tested with 16 inputs (edits blocked, `.env.example` and reads allowed), and live: a shell write to `.env` was blocked in the session.
 
 ## Tests
 

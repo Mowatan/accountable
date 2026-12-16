@@ -26,7 +26,7 @@ Run `npm run check` from the repo root before you call any piece of work done, a
 
 `npm run check:quick` runs the same steps without the end-to-end tests. `npm run format` fixes the formatting.
 
-CI (`.github/workflows/ci.yml`) runs gitleaks, then `npm run check`, on every push to any branch. If it fails, the run has the Playwright report attached as an artifact.
+CI (`.github/workflows/ci.yml`) runs gitleaks, then `npm run check:quick`, on every push to any branch. It leaves out the end-to-end tests, so a passing CI run doesn't replace `npm run check` on your own computer: run it before every merge.
 
 ## Hooks
 

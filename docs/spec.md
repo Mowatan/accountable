@@ -343,7 +343,7 @@ lefthook.yml            the pre-commit hook
   settings.json         Claude Code permissions and hooks
   hooks/                check-on-stop.mjs and protect-env.mjs
 .github/
-  workflows/ci.yml      CI: gitleaks, then npm run check, on every push
+  workflows/ci.yml      CI: gitleaks, then npm run check:quick, on every push
 data/                   accountable.db (gitignored)
 ```
 
@@ -452,7 +452,7 @@ Hooks run some of these checks sooner:
 - **Pre-commit** (lefthook, `lefthook.yml`, installed by `npm install` through the `prepare` script): Prettier and ruff format on the staged files, staging the result, then ESLint and ruff check on the staged files, tsc, ty, and gitleaks on the staged changes (`node scripts/gitleaks.mjs --staged`). No tests, so it stays quick.
 - **Claude Code** (`.claude/settings.json`): when Claude finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends any failures back to it, once per stop. Before a file edit or shell command, `.claude/hooks/protect-env.mjs` blocks any change to `.env`.
 
-**CI** (GitHub Actions, `.github/workflows/ci.yml`) runs on every push to any branch, in one job named `check` on `ubuntu-latest`. It installs gitleaks 8.30.1, checking its checksum, and runs `node scripts/gitleaks.mjs` first, so a leaked secret fails the run straight away. Then it installs Node 26 and the latest uv (`astral-sh/setup-uv` has no major version tags, so it's pinned to a full release number) and runs `npm ci` and `npm run check`, with the end-to-end tests in the Google Chrome already on GitHub's runner. If the run fails, it uploads `playwright-report/` as an artifact. It uses no secrets, and its token can only read the repo.
+**CI** (GitHub Actions, `.github/workflows/ci.yml`) runs on every push to any branch, in one job named `check` on `ubuntu-latest`. It installs gitleaks 8.30.1, checking its checksum, and runs `node scripts/gitleaks.mjs` first, so a leaked secret fails the run straight away. Then it installs Node 26 and the latest uv (`astral-sh/setup-uv` has no major version tags, so it's pinned to a full release number) and runs `npm ci` and `npm run check:quick`. It leaves out the end-to-end tests, which took most of each run's time, so they run only in `npm run check` on the developer's own computer, before each merge. It uses no secrets, and its token can only read the repo.
 
 typescript-eslint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the frontend installs TypeScript 6 under the `typescript` name (`@typescript/typescript6`) for it, and TypeScript 7 as `@typescript/native` for `tsc`.
 

@@ -71,6 +71,9 @@ Your data lives in `data/accountable.db`.
   - A Claude Code PreToolUse hook blocks edits to `.env` through the file tools, Bash and PowerShell. Tested with 16 inputs (edits blocked, `.env.example` and reads allowed), and live: a shell write to `.env` was blocked in the session.
 - CI added (2026-12-10): `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It installs gitleaks and scans the repo first, then installs Node and uv and runs `npm run check`, with the Google Chrome already on GitHub's runner. If the run fails, it uploads the Playwright report. It uses no secrets. Playwright now writes an HTML report to `playwright-report/` so there's a report to upload. Tested locally: the workflow parses and has the requested trigger, job and step order. Its gitleaks install step, run in Git Bash, downloaded the release, matched its checksum and unpacked the binary, and it failed on a tampered download and on a missing version. `npm run check` passes with the new report. It hasn't run on GitHub yet; the first push will run it.
 - Improvement step added (2026-12-10): `docs/IMPROVE.md` says how to improve the harness after each change, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
+- Subagents added (2026-12-16), in `.claude/agents/`, both on Sonnet:
+  - `reviewer` reviews the branch's changes against `docs/REVIEW.md` and reports findings as Important or Nits. It has Read, Grep, Glob and Bash, and its instructions limit Bash to commands that only read, such as `git diff`, `git log` and `git show`.
+  - `ui-check` opens each page of the running app with the Playwright MCP server, screenshots it and checks it against the brand skill and `docs/spec.md`. It has no shell or file-writing tools. It names its screenshots `.playwright-mcp/<name>.png`, since a plain filename lands in the repo root.
 
 ## Tests
 

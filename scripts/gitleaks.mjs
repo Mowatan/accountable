@@ -47,8 +47,12 @@ function configFile(dir) {
   const own = resolve(".gitleaks.toml");
   const base = existsSync(own) ? `path = ${JSON.stringify(own)}` : "useDefault = true";
   const paths = ignoredPaths().map((p) => `  '''${p}''',`);
+  // gitleaks rejects an allowlist with no paths, which happens on a fresh checkout such as CI's
+  const allowlist = paths.length
+    ? `\n[[allowlists]]\ndescription = "Ignored by git"\npaths = [\n${paths.join("\n")}\n]\n`
+    : "";
   const file = join(dir, "gitleaks.toml");
-  writeFileSync(file, `[extend]\n${base}\n\n[[allowlists]]\ndescription = "Ignored by git"\npaths = [\n${paths.join("\n")}\n]\n`);
+  writeFileSync(file, `[extend]\n${base}\n${allowlist}`);
   return file;
 }
 
